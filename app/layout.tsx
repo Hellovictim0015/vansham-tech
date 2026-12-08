@@ -1,71 +1,54 @@
 import type { Metadata } from "next";
-import {
-  Inter,
-  Fraunces,
-  Yatra_One,
-  Noto_Serif_Devanagari,
-  Cormorant_Garamond,
-  Noto_Sans_Bengali,
-  Noto_Sans_Telugu,
-  Noto_Sans_Tamil,
-  Noto_Sans_Gujarati,
-  Noto_Sans_Kannada,
-  Noto_Sans_Oriya,
-  Noto_Sans_Malayalam,
-  Noto_Sans_Gurmukhi,
-  Noto_Naskh_Arabic,
-  Noto_Sans_Ol_Chiki,
-  Noto_Sans_Meetei_Mayek,
-} from "next/font/google";
+import "@fontsource/inter/400.css";
+import "@fontsource/inter/500.css";
+import "@fontsource/inter/600.css";
+import "@fontsource/inter/700.css";
+import "@fontsource/fraunces/400.css";
+import "@fontsource/fraunces/600.css";
+import "@fontsource/yatra-one/400.css";
+import "@fontsource/noto-serif-devanagari/400.css";
+import "@fontsource/noto-serif-devanagari/500.css";
+import "@fontsource/noto-serif-devanagari/600.css";
+import "@fontsource/noto-serif-devanagari/700.css";
+import "@fontsource/cormorant-garamond/500.css";
+import "@fontsource/cormorant-garamond/600.css";
+import "@fontsource/cormorant-garamond/500-italic.css";
+import "@fontsource/cormorant-garamond/600-italic.css";
+import "@fontsource/noto-sans-bengali/400.css";
+import "@fontsource/noto-sans-bengali/600.css";
+import "@fontsource/noto-sans-bengali/700.css";
+import "@fontsource/noto-sans-telugu/400.css";
+import "@fontsource/noto-sans-telugu/600.css";
+import "@fontsource/noto-sans-telugu/700.css";
+import "@fontsource/noto-sans-tamil/400.css";
+import "@fontsource/noto-sans-tamil/600.css";
+import "@fontsource/noto-sans-tamil/700.css";
+import "@fontsource/noto-sans-gujarati/400.css";
+import "@fontsource/noto-sans-gujarati/600.css";
+import "@fontsource/noto-sans-gujarati/700.css";
+import "@fontsource/noto-sans-kannada/400.css";
+import "@fontsource/noto-sans-kannada/600.css";
+import "@fontsource/noto-sans-kannada/700.css";
+import "@fontsource/noto-sans-oriya/400.css";
+import "@fontsource/noto-sans-oriya/600.css";
+import "@fontsource/noto-sans-oriya/700.css";
+import "@fontsource/noto-sans-malayalam/400.css";
+import "@fontsource/noto-sans-malayalam/600.css";
+import "@fontsource/noto-sans-malayalam/700.css";
+import "@fontsource/noto-sans-gurmukhi/400.css";
+import "@fontsource/noto-sans-gurmukhi/600.css";
+import "@fontsource/noto-sans-gurmukhi/700.css";
+import "@fontsource/noto-sans-ol-chiki/400.css";
+import "@fontsource/noto-sans-ol-chiki/600.css";
+import "@fontsource/noto-sans-ol-chiki/700.css";
+import "@fontsource/noto-sans-meetei-mayek/400.css";
+import "@fontsource/noto-sans-meetei-mayek/600.css";
+import "@fontsource/noto-sans-meetei-mayek/700.css";
+import "@fontsource/noto-naskh-arabic/400.css";
+import "@fontsource/noto-naskh-arabic/600.css";
+import "@fontsource/noto-naskh-arabic/700.css";
 import "./globals.css";
 import { TooltipProvider } from "@/components/ui/tooltip";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const yatra = Yatra_One({
-  variable: "--font-yatra",
-  subsets: ["devanagari", "latin"],
-  weight: "400",
-  display: "swap",
-});
-
-const deva = Noto_Serif_Devanagari({
-  variable: "--font-deva",
-  subsets: ["devanagari", "latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  variable: "--font-cormorant",
-  subsets: ["latin"],
-  weight: ["500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
-
-const fBn = Noto_Sans_Bengali({ variable: "--font-bn", subsets: ["bengali"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fTe = Noto_Sans_Telugu({ variable: "--font-te", subsets: ["telugu"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fTa = Noto_Sans_Tamil({ variable: "--font-ta", subsets: ["tamil"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fGu = Noto_Sans_Gujarati({ variable: "--font-gu", subsets: ["gujarati"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fKn = Noto_Sans_Kannada({ variable: "--font-kn", subsets: ["kannada"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fOr = Noto_Sans_Oriya({ variable: "--font-or", subsets: ["oriya"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fMl = Noto_Sans_Malayalam({ variable: "--font-ml", subsets: ["malayalam"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fPa = Noto_Sans_Gurmukhi({ variable: "--font-pa", subsets: ["gurmukhi"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fAr = Noto_Naskh_Arabic({ variable: "--font-ar", subsets: ["arabic"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fSat = Noto_Sans_Ol_Chiki({ variable: "--font-sat", subsets: ["ol-chiki"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const fMni = Noto_Sans_Meetei_Mayek({ variable: "--font-mni", subsets: ["meetei-mayek"], weight: ["400", "600", "700"], display: "swap", preload: false });
-const scriptFonts = [fBn, fTe, fTa, fGu, fKn, fOr, fMl, fPa, fAr, fSat, fMni].map((f) => f.variable).join(" ");
 
 export const metadata: Metadata = {
   title: "वंशम — अपनी वंशावली सहेजिए",
@@ -85,7 +68,7 @@ export default function RootLayout({
   return (
     <html lang="hi" suppressHydrationWarning>
       <body
-        className={`${inter.variable} ${fraunces.variable} ${yatra.variable} ${deva.variable} ${cormorant.variable} ${scriptFonts} antialiased font-sans`}
+        className="antialiased font-sans"
       >
         <QueryProvider>
           <I18nProvider>

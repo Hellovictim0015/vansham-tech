@@ -62,6 +62,22 @@
 }
 
 :root {
+  --font-inter: "Inter";
+  --font-fraunces: "Fraunces";
+  --font-yatra: "Yatra One";
+  --font-deva: "Noto Serif Devanagari";
+  --font-cormorant: "Cormorant Garamond";
+  --font-bn: "Noto Sans Bengali";
+  --font-te: "Noto Sans Telugu";
+  --font-ta: "Noto Sans Tamil";
+  --font-gu: "Noto Sans Gujarati";
+  --font-kn: "Noto Sans Kannada";
+  --font-or: "Noto Sans Oriya";
+  --font-ml: "Noto Sans Malayalam";
+  --font-pa: "Noto Sans Gurmukhi";
+  --font-ar: "Noto Naskh Arabic";
+  --font-sat: "Noto Sans Ol Chiki";
+  --font-mni: "Noto Sans Meetei Mayek";
   --radius: 0.6rem;
   --background: #f4e7c6;
   --foreground: #2b1810;
