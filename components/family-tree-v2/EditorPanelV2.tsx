@@ -26,11 +26,11 @@ export function EditorPanelV2({ members }: EditorPanelV2Props) {
 
   if (!member) {
     return (
-      <Card className="h-full border-0 shadow-none bg-transparent flex flex-col items-center justify-center p-8 text-center bg-slate-50/50">
-        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg mb-4">
-          <User className="text-slate-300 w-8 h-8" />
+      <Card className="h-full border-0 shadow-none bg-transparent flex flex-col items-center justify-center p-8 text-center bg-parchment">
+        <div className="w-16 h-16 bg-parchment-light rounded-full flex items-center justify-center shadow-lg mb-4">
+          <User className="text-[#8A6E4A] w-8 h-8" />
         </div>
-        <CardTitle className="text-slate-600">No Member Selected</CardTitle>
+        <CardTitle className="text-[#6B4A2E]">No Member Selected</CardTitle>
         <CardDescription>
           Click any person on the tree to view details or add relatives.
         </CardDescription>
@@ -84,20 +84,20 @@ function EditorForm({
   };
 
   return (
-    <div className="h-screen md:h-full flex flex-col bg-white border-l shadow-2xl overflow-hidden animate-in slide-in-from-right duration-300">
+    <div className="h-screen md:h-full flex flex-col bg-parchment-light border-l shadow-2xl overflow-hidden animate-in slide-in-from-right duration-300">
       {/* Header */}
-      <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
+      <div className="p-6 bg-maroon-deep text-white flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-black uppercase tracking-tighter">
+          <h2 className="text-xl font-bold uppercase tracking-tighter">
             Member Details
           </h2>
-          <p className="text-xs text-slate-400 mt-0.5">{member.full_name}</p>
+          <p className="text-xs text-[#8A6E4A] mt-0.5">{member.full_name}</p>
         </div>
         <Button
           variant="ghost"
           size="icon"
           onClick={() => selectMember(null)}
-          className="text-slate-400 hover:text-white"
+          className="text-[#8A6E4A] hover:text-white"
         >
           <X className="h-5 w-5" />
         </Button>
@@ -106,24 +106,24 @@ function EditorForm({
       <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-hide">
         {/* Member Info */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-orange-600">
+          <div className="flex items-center gap-2 text-maroon">
             <User className="h-4 w-4" />
             <h3 className="text-xs font-bold uppercase tracking-widest">
               Information
             </h3>
           </div>
-          <div className="bg-slate-50 rounded-2xl p-4 space-y-3">
+          <div className="bg-parchment rounded-lg p-4 space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">
+              <span className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Full Name
               </span>
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-bold text-ink">
                 {member.full_name}
               </span>
             </div>
             <Separator />
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">
+              <span className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Gender
               </span>
               <span
@@ -138,22 +138,22 @@ function EditorForm({
             </div>
             <Separator />
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">
+              <span className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Role
               </span>
-              <span className="text-sm font-bold text-slate-900 flex items-center gap-1">
+              <span className="text-sm font-bold text-ink flex items-center gap-1">
                 {member.role === "ROOT" && (
-                  <Crown className="h-3 w-3 text-amber-500" />
+                  <Crown className="h-3 w-3 text-maroon" />
                 )}
                 {member.role}
               </span>
             </div>
             <Separator />
             <div className="flex justify-between items-center">
-              <span className="text-[11px] font-bold text-slate-500 uppercase">
+              <span className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Level
               </span>
-              <span className="text-sm font-bold text-slate-900">
+              <span className="text-sm font-bold text-ink">
                 {member.level}
               </span>
             </div>
@@ -164,7 +164,7 @@ function EditorForm({
         <Button
           variant="outline"
           onClick={() => setShowProfile(true)}
-          className="w-full justify-center gap-2 h-12 text-sm font-bold border-orange-200 text-orange-700 hover:bg-orange-50 rounded-xl"
+          className="w-full justify-center gap-2 h-12 text-sm font-bold border-gold-dark/35 text-maroon hover:bg-parchment-deep/60 rounded-xl"
         >
           <FileEdit className="h-4 w-4" />
           Edit Full Profile
@@ -182,18 +182,18 @@ function EditorForm({
           </div>
           <div className="space-y-3">
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Child&apos;s Full Name
               </Label>
               <Input
                 value={childName}
                 onChange={(e) => setChildName(e.target.value)}
                 placeholder="Enter child's name"
-                className="border-slate-200"
+                className="border-gold-dark/35"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Gender
               </Label>
               <RadioGroup
@@ -243,18 +243,18 @@ function EditorForm({
             </div>
             <div className="space-y-3">
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold text-slate-500 uppercase">
+                <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                   Spouse&apos;s Full Name
                 </Label>
                 <Input
                   value={spouseName}
                   onChange={(e) => setSpouseName(e.target.value)}
                   placeholder="Enter spouse's name"
-                  className="border-slate-200"
+                  className="border-gold-dark/35"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-[11px] font-bold text-slate-500 uppercase">
+                <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                   Gender
                 </Label>
                 <RadioGroup
@@ -293,9 +293,9 @@ function EditorForm({
         )}
       </div>
 
-      <div className="p-6 bg-slate-50 border-t">
+      <div className="p-6 bg-parchment border-t">
         <Button
-          className="w-full bg-slate-900 hover:bg-black font-bold h-12 shadow-inner"
+          className="w-full bg-maroon-deep hover:bg-black font-bold h-12 shadow-inner"
           onClick={() => selectMember(null)}
         >
           Close Panel

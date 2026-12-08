@@ -1,51 +1,45 @@
 "use client";
 
-import { motion } from "motion/react";
 import { Shield } from "lucide-react";
+import { useT } from "@/providers/I18nProvider";
+import { PageHeader, Panel } from "@/components/vansham/PageHeader";
+
+const ITEMS = [
+  { icon: "👥", label: "सदस्यों का प्रबंधन", count: 24 },
+  { icon: "📧", label: "लंबित आमंत्रण", count: 3 },
+  { icon: "🔒", label: "गोपनीयता सेटिंग्स", count: null },
+  { icon: "📊", label: "परिवार के आँकड़े", count: null },
+  { icon: "💳", label: "सदस्यता", count: null },
+  { icon: "🗑️", label: "हटाई गई प्रविष्टियाँ", count: 2 },
+];
 
 export default function AdminPage() {
+  const t = useT();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="max-w-6xl mx-auto p-4 md:p-6"
-    >
-      <div className="bg-white rounded-2xl shadow-lg p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <Shield className="w-8 h-8 text-[#c2410c]" />
-          <h1 className="text-2xl font-serif font-bold text-[#c2410c]">
-            Admin Panel
-          </h1>
-        </div>
-        <p className="text-gray-600">
-          Manage your family tree settings and member permissions.
-        </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {[
-            { icon: "👥", label: "Manage Members", count: 24 },
-            { icon: "📧", label: "Pending Invites", count: 3 },
-            { icon: "🔒", label: "Privacy Settings", count: null },
-            { icon: "📊", label: "Family Stats", count: null },
-            { icon: "💳", label: "Subscription", count: null },
-            { icon: "🗑️", label: "Deleted Items", count: 2 },
-          ].map((item, i) => (
+    <div className="mx-auto max-w-5xl p-4 md:p-8">
+      <PageHeader
+        icon={<Shield className="size-7" />}
+        title={t("nav.admin")}
+        sub="अपने वंश-वृक्ष की सेटिंग्स और सदस्यों के अधिकार संभालिए।"
+      />
+      <Panel delay={0.08}>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {ITEMS.map((item) => (
             <div
-              key={i}
-              className="bg-orange-50 rounded-xl p-4 flex items-center gap-4 hover:bg-orange-100 transition-colors cursor-pointer"
+              key={item.label}
+              className="vs-card flex cursor-pointer items-center gap-4 rounded-md p-4 transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(60,30,10,.18)]"
             >
               <span className="text-2xl">{item.icon}</span>
-              <div className="flex-1">
-                <p className="font-medium text-gray-800">{item.label}</p>
-              </div>
+              <p className="flex-1 font-bold text-ink">{item.label}</p>
               {item.count !== null && (
-                <span className="bg-[#c2410c] text-white text-xs font-bold px-2 py-1 rounded-full">
+                <span className="rounded-full border border-gold bg-maroon px-2.5 py-0.5 text-xs font-bold text-parchment-light">
                   {item.count}
                 </span>
               )}
             </div>
           ))}
         </div>
-      </div>
-    </motion.div>
+      </Panel>
+    </div>
   );
 }

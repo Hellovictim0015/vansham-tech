@@ -22,6 +22,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
+import { FarmaanModal } from "@/components/vansham/FarmaanModal";
 
 interface AddMemberFormProps {
   onClose: () => void;
@@ -106,7 +107,7 @@ const StyledTextArea = ({
     onChange={(e) => onChange(e.target.value)}
     placeholder={placeholder}
     rows={rows}
-    className="flex w-full rounded-xl border border-border bg-white/50 focus:bg-white px-4 py-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 focus-visible:border-accent transition-colors resize-none"
+    className="flex w-full rounded-xl border border-border bg-parchment-light/50 focus:bg-parchment-light px-4 py-3 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 focus-visible:border-accent transition-colors resize-none"
   />
 );
 
@@ -176,58 +177,32 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
 
   if (isSubmitted) {
     return (
-      <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-        <div className="absolute inset-0 bg-primary/20 backdrop-blur-md" />
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          className="relative bg-white rounded-[2.5rem] p-12 text-center shadow-2xl border border-border overflow-hidden max-w-sm w-full"
-        >
-          <div className="w-20 h-20 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-6">
-            <Check className="w-10 h-10 text-accent" />
-          </div>
-          <h3 className="text-2xl font-serif font-bold text-primary mb-2">
-            Heritage Saved
-          </h3>
-          <p className="text-muted-foreground text-sm font-medium">
-            The record has been added to your family archive.
-          </p>
-        </motion.div>
-      </div>
+      <FarmaanModal onClose={onClose} maxWidth={380} bodyClassName="p-10 text-center">
+        <div className="mx-auto mb-5 flex size-20 items-center justify-center rounded-full border-2 border-gold bg-maroon">
+          <Check className="size-10 text-gold-light" />
+        </div>
+        <h3 className="font-display text-2xl text-maroon mb-2">वंश-अभिलेख सुरक्षित</h3>
+        <p className="text-sm font-medium text-[#5A3D26]">
+          यह अभिलेख आपके परिवार के संग्रह में जोड़ दिया गया है।
+        </p>
+      </FarmaanModal>
     );
   }
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-primary/30 backdrop-blur-sm"
-        onClick={onClose}
-      />
-
-      <motion.div
-        initial={{ opacity: 0, y: 50 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 50 }}
-        className="relative w-full max-w-3xl bg-[#fdfbf7] rounded-[2.5rem] shadow-2xl border border-border overflow-hidden max-h-[90vh] flex flex-col"
-      >
+    <FarmaanModal onClose={onClose} maxWidth={860} bodyClassName="!p-0 !max-h-none !overflow-hidden">
+      <div className="flex max-h-[calc(100vh-110px)] flex-col">
         {/* Header Section */}
-        <div className="p-8 border-b bg-white flex justify-between items-center relative z-10">
+        <div className="p-8 border-b bg-parchment-light flex justify-between items-center relative z-10">
           <div>
-            <h2 className="text-2xl font-serif font-bold text-primary tracking-tight">
-              Add Family Record
+            <h2 className="font-display text-2xl text-maroon">
+              वंश-अभिलेख जोड़िए
             </h2>
             <p className="text-[10px] uppercase font-bold tracking-[0.2em] text-muted-foreground mt-1">
-              Vansham Registry • Archive Entry
+              वंशम रजिस्ट्री • नया अभिलेख
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onClose}
-            className="rounded-full hover:bg-muted"
-          >
-            <X className="h-5 w-5" />
-          </Button>
+          
         </div>
 
         {/* Scrollable Form Content */}
@@ -260,7 +235,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                   <Input
                     required
                     placeholder="Enter official name"
-                    className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                    className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                     value={formData.fullName}
                     onChange={(e) =>
                       setFormData({ ...formData, fullName: e.target.value })
@@ -279,7 +254,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                         onClick={() =>
                           setFormData({ ...formData, gender: g.toLowerCase() })
                         }
-                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${formData.gender === g.toLowerCase() ? "bg-white text-accent shadow-sm" : "text-muted-foreground hover:text-primary"}`}
+                        className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${formData.gender === g.toLowerCase() ? "bg-parchment-light text-accent shadow-sm" : "text-muted-foreground hover:text-primary"}`}
                       >
                         {g}
                       </button>
@@ -295,7 +270,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                   </label>
                   <div className="flex gap-2">
                     <select
-                      className="flex-1 h-12 rounded-xl border border-border bg-white px-3 text-xs font-bold"
+                      className="flex-1 h-12 rounded-xl border border-border bg-parchment-light px-3 text-xs font-bold"
                       value={formData.dobDay}
                       onChange={(e) =>
                         setFormData({ ...formData, dobDay: e.target.value })
@@ -309,7 +284,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       ))}
                     </select>
                     <select
-                      className="flex-1 h-12 rounded-xl border border-border bg-white px-3 text-xs font-bold"
+                      className="flex-1 h-12 rounded-xl border border-border bg-parchment-light px-3 text-xs font-bold"
                       value={formData.dobMonth}
                       onChange={(e) =>
                         setFormData({ ...formData, dobMonth: e.target.value })
@@ -323,7 +298,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       ))}
                     </select>
                     <select
-                      className="flex-1 h-12 rounded-xl border border-border bg-white px-3 text-xs font-bold"
+                      className="flex-1 h-12 rounded-xl border border-border bg-parchment-light px-3 text-xs font-bold"
                       value={formData.dobYear}
                       onChange={(e) =>
                         setFormData({ ...formData, dobYear: e.target.value })
@@ -346,7 +321,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                     <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="City, State"
-                      className="h-12 pl-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                      className="h-12 pl-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                       value={formData.placeOfBirth}
                       onChange={(e) =>
                         setFormData({
@@ -369,7 +344,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                   <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     placeholder="e.g. New Delhi"
-                    className="h-12 pl-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                    className="h-12 pl-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                     value={formData.currentCity}
                     onChange={(e) =>
                       setFormData({ ...formData, currentCity: e.target.value })
@@ -383,7 +358,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                 </label>
                 <Input
                   placeholder="e.g. Father, Daughter, Grandfather"
-                  className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                  className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                   value={formData.familyRole}
                   onChange={(e) =>
                     setFormData({ ...formData, familyRole: e.target.value })
@@ -407,7 +382,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                         relationType: r.toLowerCase(),
                       })
                     }
-                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${formData.relationType === r.toLowerCase() ? "bg-white text-accent shadow-sm" : "text-muted-foreground hover:text-primary"}`}
+                    className={`flex-1 py-2 text-xs font-bold rounded-lg transition-all ${formData.relationType === r.toLowerCase() ? "bg-parchment-light text-accent shadow-sm" : "text-muted-foreground hover:text-primary"}`}
                   >
                     {r}
                   </button>
@@ -430,7 +405,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                   </label>
                   <Input
                     placeholder="e.g. Vatsa, Shandilya"
-                    className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                    className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                     value={formData.gotra}
                     onChange={(e) =>
                       setFormData({ ...formData, gotra: e.target.value })
@@ -443,7 +418,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                   </label>
                   <Input
                     placeholder="Ancestral village or city"
-                    className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                    className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                     value={formData.nativePlace}
                     onChange={(e) =>
                       setFormData({ ...formData, nativePlace: e.target.value })
@@ -481,7 +456,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                   >
                     <motion.div
                       animate={{ x: formData.isDeceased ? 26 : 2 }}
-                      className="absolute top-1 left-1 w-4 h-4 bg-white rounded-full shadow-sm"
+                      className="absolute top-1 left-1 w-4 h-4 bg-parchment-light rounded-full shadow-sm"
                     />
                   </button>
                 </div>
@@ -499,7 +474,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       Date of Death (Approx)
                     </label>
                     <div className="flex gap-2">
-                      <select className="flex-1 h-12 rounded-xl border border-border bg-white px-3 text-xs font-bold">
+                      <select className="flex-1 h-12 rounded-xl border border-border bg-parchment-light px-3 text-xs font-bold">
                         <option value="">Day</option>
                         {days.map((d) => (
                           <option key={d} value={d}>
@@ -507,7 +482,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                           </option>
                         ))}
                       </select>
-                      <select className="flex-1 h-12 rounded-xl border border-border bg-white px-3 text-xs font-bold">
+                      <select className="flex-1 h-12 rounded-xl border border-border bg-parchment-light px-3 text-xs font-bold">
                         <option value="">Month</option>
                         {months.map((m) => (
                           <option key={m} value={m}>
@@ -515,7 +490,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                           </option>
                         ))}
                       </select>
-                      <select className="flex-1 h-12 rounded-xl border border-border bg-white px-3 text-xs font-bold">
+                      <select className="flex-1 h-12 rounded-xl border border-border bg-parchment-light px-3 text-xs font-bold">
                         <option value="">Year</option>
                         {years.map((y) => (
                           <option key={y} value={y}>
@@ -546,7 +521,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                     <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="e.g. Civil Servant, Engineer"
-                      className="h-12 pl-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                      className="h-12 pl-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                       value={formData.profession}
                       onChange={(e) =>
                         setFormData({ ...formData, profession: e.target.value })
@@ -562,7 +537,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                     <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                     <Input
                       placeholder="+91 ...."
-                      className="h-12 pl-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                      className="h-12 pl-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                       value={formData.phone}
                       onChange={(e) =>
                         setFormData({ ...formData, phone: e.target.value })
@@ -584,7 +559,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
               {education.map((edu, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/60 rounded-2xl p-5 space-y-4 border border-border/50 relative"
+                  className="bg-parchment-light/60 rounded-lg p-5 space-y-4 border border-border/50 relative"
                 >
                   {education.length > 1 && (
                     <button
@@ -597,7 +572,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
-                  <p className="text-[10px] font-black text-primary/30 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-primary/30 uppercase tracking-widest">
                     Education {idx + 1}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -607,7 +582,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. MBBS, B.Tech"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={edu.degreeTitle}
                         onChange={(e) => {
                           const u = [...education];
@@ -622,7 +597,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Post Graduate"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={edu.highestQualification}
                         onChange={(e) => {
                           const u = [...education];
@@ -640,7 +615,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Medicine"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={edu.fieldOfStudy}
                         onChange={(e) => {
                           const u = [...education];
@@ -655,7 +630,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Cardiology"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={edu.specialization}
                         onChange={(e) => {
                           const u = [...education];
@@ -673,7 +648,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. AIIMS Delhi"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={edu.university}
                         onChange={(e) => {
                           const u = [...education];
@@ -688,7 +663,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. 2010"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={edu.yearCompleted}
                         onChange={(e) => {
                           const u = [...education];
@@ -735,7 +710,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
               {careers.map((career, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/60 rounded-2xl p-5 space-y-4 border border-border/50 relative"
+                  className="bg-parchment-light/60 rounded-lg p-5 space-y-4 border border-border/50 relative"
                 >
                   {careers.length > 1 && (
                     <button
@@ -748,7 +723,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
-                  <p className="text-[10px] font-black text-primary/30 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-primary/30 uppercase tracking-widest">
                     Career {idx + 1}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -758,7 +733,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Doctor, Engineer"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={career.profession}
                         onChange={(e) => {
                           const u = [...careers];
@@ -773,7 +748,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Senior Surgeon"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={career.jobTitle}
                         onChange={(e) => {
                           const u = [...careers];
@@ -788,7 +763,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Apollo Hospitals"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={career.organization}
                         onChange={(e) => {
                           const u = [...careers];
@@ -811,7 +786,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                               u[idx] = { ...u[idx], status: s };
                               setCareers(u);
                             }}
-                            className={`flex-1 py-2 text-[10px] font-bold rounded-lg transition-all ${career.status === s ? "bg-white text-accent shadow-sm" : "text-muted-foreground hover:text-primary"}`}
+                            className={`flex-1 py-2 text-[10px] font-bold rounded-lg transition-all ${career.status === s ? "bg-parchment-light text-accent shadow-sm" : "text-muted-foreground hover:text-primary"}`}
                           >
                             {s}
                           </button>
@@ -824,7 +799,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. 2005"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={career.startYear}
                         onChange={(e) => {
                           const u = [...careers];
@@ -839,7 +814,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. 2023 or Present"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={career.endYear}
                         onChange={(e) => {
                           const u = [...careers];
@@ -854,7 +829,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. 18"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={career.yearsOfService}
                         onChange={(e) => {
                           const u = [...careers];
@@ -904,7 +879,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
               {awards.map((award, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/60 rounded-2xl p-5 space-y-4 border border-border/50 relative"
+                  className="bg-parchment-light/60 rounded-lg p-5 space-y-4 border border-border/50 relative"
                 >
                   {awards.length > 1 && (
                     <button
@@ -917,7 +892,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
-                  <p className="text-[10px] font-black text-primary/30 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-primary/30 uppercase tracking-widest">
                     Award {idx + 1}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -927,7 +902,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Padma Shri"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={award.name}
                         onChange={(e) => {
                           const u = [...awards];
@@ -942,7 +917,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. 2015"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={award.year}
                         onChange={(e) => {
                           const u = [...awards];
@@ -957,7 +932,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. Government of India"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={award.awardedBy}
                         onChange={(e) => {
                           const u = [...awards];
@@ -1072,7 +1047,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
               {milestones.map((ms, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/60 rounded-2xl p-5 space-y-4 border border-border/50 relative"
+                  className="bg-parchment-light/60 rounded-lg p-5 space-y-4 border border-border/50 relative"
                 >
                   {milestones.length > 1 && (
                     <button
@@ -1085,7 +1060,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       <Trash2 className="w-4 h-4" />
                     </button>
                   )}
-                  <p className="text-[10px] font-black text-primary/30 uppercase tracking-widest">
+                  <p className="text-[10px] font-bold text-primary/30 uppercase tracking-widest">
                     Milestone {idx + 1}
                   </p>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1095,7 +1070,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. 1990"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={ms.year}
                         onChange={(e) => {
                           const u = [...milestones];
@@ -1110,7 +1085,7 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
                       </label>
                       <Input
                         placeholder="e.g. First in Family to Graduate"
-                        className="h-12 rounded-xl bg-white/50 focus:bg-white border-border"
+                        className="h-12 rounded-xl bg-parchment-light/50 focus:bg-parchment-light border-border"
                         value={ms.title}
                         onChange={(e) => {
                           const u = [...milestones];
@@ -1150,14 +1125,14 @@ export default function AddMemberForm({ onClose }: AddMemberFormProps) {
             <div className="pt-6">
               <Button
                 type="submit"
-                className="w-full h-16 rounded-2xl bg-primary hover:bg-primary/90 text-primary-foreground text-lg font-bold shadow-2xl shadow-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
+                className="w-full h-16 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground text-lg font-bold shadow-2xl shadow-primary/10 transition-all hover:scale-[1.01] active:scale-[0.99]"
               >
-                Create Legacy Record
+                अभिलेख सुरक्षित कीजिए
               </Button>
             </div>
           </form>
         </div>
-      </motion.div>
-    </div>
+      </div>
+    </FarmaanModal>
   );
 }

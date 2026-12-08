@@ -1,8 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion } from "motion/react";
-import { X } from "lucide-react";
+import { FarmaanModal } from "@/components/vansham/FarmaanModal";
 
 interface OrderDnaTestFormProps {
   onClose: () => void;
@@ -27,33 +26,14 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-      />
-
-      <motion.div
-        initial={{ opacity: 0, scale: 0.95, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.95, y: 20 }}
-        className="relative w-full max-w-2xl bg-[#fdfbf7] rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
-      >
+    <FarmaanModal onClose={onClose} maxWidth={720} bodyClassName="p-0">
         <div className="p-8">
           {/* Header */}
           <div className="flex justify-between items-center mb-8">
-            <h2 className="text-3xl font-serif font-bold text-[#c2410c] text-center w-full">
-              Order DNA Test
+            <h2 className="text-3xl font-display text-[#7a1220] text-center w-full">
+              डीएनए जाँच मँगवाइए
             </h2>
-            <button
-              onClick={onClose}
-              className="absolute right-6 top-6 p-2 rounded-full hover:bg-black/5 transition-colors text-[#78350f]"
-            >
-              <X className="w-6 h-6" />
-            </button>
+            
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
@@ -67,7 +47,7 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                   onChange={(e) =>
                     setFormData({ ...formData, name: e.target.value })
                   }
-                  className="w-full px-4 py-3 bg-[#facfb6] rounded-lg border-none placeholder-[#78350f]/60 text-[#78350f] focus:outline-none focus:ring-2 focus:ring-[#c2410c]"
+                  className="w-full px-4 py-3 bg-[#FCF4DC] rounded-md border-[1.5px] border-[#8C5E1A] placeholder-[#5e0e18]/60 text-[#5e0e18] focus:outline-none focus:ring-2 focus:ring-[#7a1220]"
                   required
                 />
               </div>
@@ -81,7 +61,7 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                   onChange={(e) =>
                     setFormData({ ...formData, mobile: e.target.value })
                   }
-                  className="w-full px-4 py-3 bg-[#facfb6] rounded-lg border-none placeholder-[#78350f]/60 text-[#78350f] focus:outline-none focus:ring-2 focus:ring-[#c2410c]"
+                  className="w-full px-4 py-3 bg-[#FCF4DC] rounded-md border-[1.5px] border-[#8C5E1A] placeholder-[#5e0e18]/60 text-[#5e0e18] focus:outline-none focus:ring-2 focus:ring-[#7a1220]"
                   required
                 />
               </div>
@@ -96,7 +76,7 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, email: e.target.value })
                 }
-                className="w-full px-4 py-3 bg-[#facfb6] rounded-lg border-none placeholder-[#78350f]/60 text-[#78350f] focus:outline-none focus:ring-2 focus:ring-[#c2410c]"
+                className="w-full px-4 py-3 bg-[#FCF4DC] rounded-md border-[1.5px] border-[#8C5E1A] placeholder-[#5e0e18]/60 text-[#5e0e18] focus:outline-none focus:ring-2 focus:ring-[#7a1220]"
                 required
               />
             </div>
@@ -110,7 +90,7 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                   setFormData({ ...formData, shippingAddress: e.target.value })
                 }
                 rows={3}
-                className="w-full px-4 py-3 bg-[#facfb6] rounded-lg border-none placeholder-[#78350f]/60 text-[#78350f] focus:outline-none focus:ring-2 focus:ring-[#c2410c] resize-none"
+                className="w-full px-4 py-3 bg-[#FCF4DC] rounded-md border-[1.5px] border-[#8C5E1A] placeholder-[#5e0e18]/60 text-[#5e0e18] focus:outline-none focus:ring-2 focus:ring-[#7a1220] resize-none"
                 required
               />
             </div>
@@ -124,7 +104,7 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, city: e.target.value })
                 }
-                className="w-full px-4 py-3 bg-[#facfb6] rounded-lg border-none placeholder-[#78350f]/60 text-[#78350f] focus:outline-none focus:ring-2 focus:ring-[#c2410c]"
+                className="w-full px-4 py-3 bg-[#FCF4DC] rounded-md border-[1.5px] border-[#8C5E1A] placeholder-[#5e0e18]/60 text-[#5e0e18] focus:outline-none focus:ring-2 focus:ring-[#7a1220]"
                 required
               />
 
@@ -136,14 +116,14 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                 onChange={(e) =>
                   setFormData({ ...formData, zip: e.target.value })
                 }
-                className="w-full px-4 py-3 bg-[#facfb6] rounded-lg border-none placeholder-[#78350f]/60 text-[#78350f] focus:outline-none focus:ring-2 focus:ring-[#c2410c]"
+                className="w-full px-4 py-3 bg-[#FCF4DC] rounded-md border-[1.5px] border-[#8C5E1A] placeholder-[#5e0e18]/60 text-[#5e0e18] focus:outline-none focus:ring-2 focus:ring-[#7a1220]"
                 required
               />
             </div>
 
             {/* Collection Method */}
             <div className="space-y-4 pt-2">
-              <label className="block text-[#c2410c] font-bold text-lg">
+              <label className="block text-[#7a1220] font-bold text-lg">
                 Collection Method
               </label>
               <div className="flex gap-8">
@@ -160,11 +140,11 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                           collectionMethod: e.target.value,
                         })
                       }
-                      className="peer appearance-none w-5 h-5 border-2 border-[#c2410c] rounded-full checked:bg-white checked:border-[#c2410c] transition-all"
+                      className="peer appearance-none w-5 h-5 border-2 border-[#7a1220] rounded-full checked:bg-parchment-light checked:border-[#7a1220] transition-all"
                     />
-                    <div className="absolute w-2.5 h-2.5 bg-[#c2410c] rounded-full opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" />
+                    <div className="absolute w-2.5 h-2.5 bg-[#7a1220] rounded-full opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" />
                   </div>
-                  <span className="text-[#c2410c] font-bold text-lg group-hover:text-[#9a3412] transition-colors">
+                  <span className="text-[#7a1220] font-bold text-lg group-hover:text-[#7a1220] transition-colors">
                     Home Collection
                   </span>
                 </label>
@@ -182,11 +162,11 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
                           collectionMethod: e.target.value,
                         })
                       }
-                      className="peer appearance-none w-5 h-5 border-2 border-[#c2410c] rounded-full checked:bg-white checked:border-[#c2410c] transition-all"
+                      className="peer appearance-none w-5 h-5 border-2 border-[#7a1220] rounded-full checked:bg-parchment-light checked:border-[#7a1220] transition-all"
                     />
-                    <div className="absolute w-2.5 h-2.5 bg-[#c2410c] rounded-full opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" />
+                    <div className="absolute w-2.5 h-2.5 bg-[#7a1220] rounded-full opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" />
                   </div>
-                  <span className="text-[#c2410c] font-bold text-lg group-hover:text-[#9a3412] transition-colors">
+                  <span className="text-[#7a1220] font-bold text-lg group-hover:text-[#7a1220] transition-colors">
                     Lab Visit
                   </span>
                 </label>
@@ -196,13 +176,12 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full py-4 mt-8 bg-gradient-to-bx from-[#c2410c] to-[#9a3412] bg-[#c2410c] text-white font-bold text-xl rounded-xl shadow-lg shadow-orange-900/20 active:scale-[0.98] transform transition-all hover:brightness-110"
+              className="w-full py-4 mt-8 vs-btn !w-full text-xl"
             >
-              Book Now
+              अभी बुक कीजिए
             </button>
           </form>
         </div>
-      </motion.div>
-    </div>
+    </FarmaanModal>
   );
 }

@@ -55,17 +55,17 @@ export function CreateTreeDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[440px] rounded-3xl">
+      <DialogContent className="sm:max-w-[440px] rounded-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-lg font-black">
+          <DialogTitle className="flex items-center gap-2 text-lg font-bold">
             {hasTree ? (
               <>
-                <UserPlus className="h-5 w-5 text-orange-600" />
+                <UserPlus className="h-5 w-5 text-maroon" />
                 Add Root Member
               </>
             ) : (
               <>
-                <TreeDeciduous className="h-5 w-5 text-orange-600" />
+                <TreeDeciduous className="h-5 w-5 text-maroon" />
                 Create Family Tree
               </>
             )}
@@ -80,18 +80,18 @@ export function CreateTreeDialog({
         {hasTree ? (
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Full Name
               </Label>
               <Input
                 value={rootName}
                 onChange={(e) => setRootName(e.target.value)}
                 placeholder="e.g. Ramesh Sharma"
-                className="border-slate-200"
+                className="border-gold-dark/35"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Gender
               </Label>
               <RadioGroup
@@ -117,14 +117,14 @@ export function CreateTreeDialog({
         ) : (
           <div className="grid gap-4 py-4">
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Tree Name
               </Label>
               <Input
                 value={treeName}
                 onChange={(e) => setTreeName(e.target.value)}
                 placeholder="e.g. My Heritage Tree"
-                className="border-slate-200"
+                className="border-gold-dark/35"
               />
             </div>
           </div>
@@ -138,7 +138,7 @@ export function CreateTreeDialog({
             <Button
               onClick={handleAddRoot}
               disabled={!rootName.trim() || addRootMutation.isPending}
-              className="bg-orange-600 hover:bg-orange-700 rounded-xl font-bold"
+              className="bg-maroon hover:bg-maroon-deep rounded-xl font-bold"
             >
               {addRootMutation.isPending && (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />
@@ -149,7 +149,7 @@ export function CreateTreeDialog({
             <Button
               onClick={handleCreateTree}
               disabled={!treeName.trim() || createTreeMutation.isPending}
-              className="bg-orange-600 hover:bg-orange-700 rounded-xl font-bold"
+              className="bg-maroon hover:bg-maroon-deep rounded-xl font-bold"
             >
               {createTreeMutation.isPending && (
                 <Loader2 className="h-4 w-4 animate-spin mr-2" />

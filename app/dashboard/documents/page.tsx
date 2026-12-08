@@ -1,42 +1,43 @@
 "use client";
 
-import { motion } from "motion/react";
-import { FileText } from "lucide-react";
+import { FileText, FolderOpen } from "lucide-react";
+import { useT } from "@/providers/I18nProvider";
+import { PageHeader, Panel } from "@/components/vansham/PageHeader";
+
+const DOCS = [
+  { t: "जन्म प्रमाण-पत्र", n: "संग्रहित अभिलेख" },
+  { t: "विवाह प्रमाण-पत्र", n: "संग्रहित अभिलेख" },
+  { t: "संपत्ति के दस्तावेज़", n: "संग्रहित अभिलेख" },
+  { t: "पारिवारिक अभिलेख", n: "संग्रहित अभिलेख" },
+];
 
 export default function DocumentsPage() {
+  const t = useT();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="max-w-6xl mx-auto p-4 md:p-6"
-    >
-      <div className="bg-white rounded-2xl shadow-lg p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <FileText className="w-8 h-8 text-[#c2410c]" />
-          <h1 className="text-2xl font-serif font-bold text-[#c2410c]">
-            Family Documents
-          </h1>
-        </div>
-        <p className="text-gray-600">
-          Store and access important family documents securely.
-        </p>
-        <div className="mt-8 space-y-3">
-          {[
-            "Birth Certificates",
-            "Marriage Certificates",
-            "Property Documents",
-            "Family Records",
-          ].map((doc) => (
+    <div className="mx-auto max-w-5xl p-4 md:p-8">
+      <PageHeader
+        icon={<FileText className="size-7" />}
+        title={t("nav.documents")}
+        sub="परिवार के ज़रूरी दस्तावेज़ सुरक्षित रखिए और कभी भी पाइए।"
+      />
+      <Panel delay={0.08}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {DOCS.map((d) => (
             <div
-              key={doc}
-              className="bg-orange-50 rounded-xl p-4 flex items-center gap-4 hover:bg-orange-100 transition-colors cursor-pointer"
+              key={d.t}
+              className="vs-card group flex cursor-pointer items-center gap-4 rounded-md p-4 transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(60,30,10,.18)]"
             >
-              <FileText className="w-6 h-6 text-[#c2410c]" />
-              <span className="font-medium text-gray-800">{doc}</span>
+              <div className="flex size-12 shrink-0 items-center justify-center rounded-md border-2 border-gold-dark bg-parchment text-maroon">
+                <FolderOpen className="size-6" />
+              </div>
+              <div>
+                <p className="font-bold text-ink">{d.t}</p>
+                <p className="text-sm text-[#6B4A2E]">{d.n}</p>
+              </div>
             </div>
           ))}
         </div>
-      </div>
-    </motion.div>
+      </Panel>
+    </div>
   );
 }

@@ -38,7 +38,7 @@ export default function MemberCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       whileHover={{ y: -4 }}
-      className="group relative bg-white rounded-3xl p-6 border border-border shadow-sm hover:shadow-xl hover:shadow-primary/5 transition-all duration-300"
+      className="group relative bg-parchment-light rounded-xl p-6 border-[1.5px] border-gold-dark shadow-[0_8px_18px_rgba(60,30,10,.12)] hover:shadow-[0_14px_26px_rgba(60,30,10,.22)] transition-all duration-300"
     >
       {/* Top Action */}
       <button
@@ -52,23 +52,23 @@ export default function MemberCard({
         {/* Profile Avatar Frame */}
         <div className="relative mb-6">
           <div className="absolute -inset-2 bg-accent/5 blur-xl rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-          <Avatar className="h-24 w-24 border-4 border-white shadow-lg ring-1 ring-border">
+          <Avatar className="h-24 w-24 border-4 border-parchment-light shadow-lg ring-1 ring-border">
             <AvatarImage src={imageUrl} alt={name} className="object-cover" />
             <AvatarFallback
-              className={`text-2xl font-serif font-bold ${isMale ? "bg-primary/5 text-primary" : "bg-accent/5 text-accent"}`}
+              className={`font-display text-2xl ${isMale ? "bg-maroon text-gold-light" : "bg-gold text-maroon-deep"}`}
             >
               {initials}
             </AvatarFallback>
           </Avatar>
           <div
-            className={`absolute -bottom-1 -right-1 h-6 w-6 rounded-full border-2 border-white shadow-md flex items-center justify-center text-[10px] text-white font-bold ${isMale ? "bg-primary" : "bg-accent"}`}
+            className={`absolute -bottom-1 -right-1 h-6 w-6 rounded-full border-2 border-parchment-light shadow-md flex items-center justify-center text-[10px] text-white font-bold ${isMale ? "bg-primary" : "bg-accent"}`}
           >
             {isMale ? "♂" : "♀"}
           </div>
         </div>
 
         {/* Member Details */}
-        <h3 className="text-lg font-serif font-bold text-primary mb-1 tracking-tight group-hover:text-accent transition-colors">
+        <h3 className="font-display text-lg text-maroon mb-1 transition-colors">
           {name}
         </h3>
 

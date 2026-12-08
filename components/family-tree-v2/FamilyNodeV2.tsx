@@ -3,95 +3,70 @@
 import React from "react";
 import { Handle, Position, NodeProps } from "@xyflow/react";
 import { V2LayoutNode } from "@/lib/family-tree-v2-layout";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
 import { useFamilyTreeV2Store } from "@/hooks/useFamilyTreeV2Store";
 
 const FamilyNodeV2 = ({ data, selected }: NodeProps<V2LayoutNode>) => {
-  const isMale = data.gender.toLowerCase() === "male";
   const selectMember = useFamilyTreeV2Store((s) => s.selectMember);
+  const picked = useFamilyTreeV2Store((s) => s.selectedMemberId === data.memberId);
+  const isRoot = data.role === "ROOT";
+  const isMale = data.gender.toLowerCase() === "male";
+  const on = picked || selected;
 
   return (
-    <div
-      className="group cursor-pointer"
-      onClick={() => selectMember(data.memberId)}
-    >
+    <div className="group cursor-pointer" onClick={() => selectMember(data.memberId)}>
       <div
         className={cn(
-          "relative w-52 h-26 bg-white rounded-2xl shadow-lg border-2 overflow-hidden flex items-center p-3 gap-4 transition-all hover:shadow-xl hover:scale-[1.02]",
-          isMale
-            ? "border-sky-200 hover:border-sky-400"
-            : "border-rose-200 hover:border-rose-400",
-          selected &&
-            (isMale
-              ? "border-sky-500 ring-4 ring-sky-100"
-              : "border-rose-500 ring-4 ring-rose-100"),
+          "relative flex h-[104px] w-[208px] items-center gap-3 rounded-sm border-[1.5px] p-3 transition-all duration-200",
+          "bg-parchment-light shadow-[0_6px_14px_rgba(60,30,10,.18)] hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(60,30,10,.28)]",
+          isRoot ? "border-maroon bg-[#F7E6B4]" : "border-gold-dark",
+          on && "ring-4 ring-gold ring-offset-2 ring-offset-[#7A1220]/60",
         )}
       >
+        <div className="pointer-events-none absolute inset-[3px] border border-gold-dark/40" />
         <Handle type="target" position={Position.Top} className="!opacity-0" />
 
-        <div className="relative">
-          <Avatar
-            className={cn(
-              "h-14 w-14 border-2 border-white shadow-md transition-transform group-hover:scale-105",
-            )}
-          >
-            <AvatarFallback
-              className={cn(
-                "font-bold text-lg",
-                isMale ? "bg-sky-50 text-sky-600" : "bg-rose-50 text-rose-600",
-              )}
-            >
-              {data.full_name.charAt(0)}
-            </AvatarFallback>
-          </Avatar>
-
-          {/* Role badge */}
-          {data.role === "ROOT" && (
-            <div className="absolute -bottom-1 -right-1 bg-amber-500 border-2 border-white text-white rounded-full w-5 h-5 flex items-center justify-center text-[10px] font-bold">
+        <div
+          className={cn(
+            "relative flex size-14 shrink-0 items-center justify-center rounded-full border-4 border-double font-display text-xl transition-transform group-hover:scale-105",
+            isRoot
+              ? "border-maroon text-maroon-deep"
+              : "border-gold-light text-[#F1D58A]",
+          )}
+          style={{
+            background: isRoot
+              ? "radial-gradient(circle at 35% 30%,#F8E3A0,#D4A843 60%,#A8751A)"
+              : "radial-gradient(circle at 35% 30%,#A01B2D,#5E0E18)",
+          }}
+        >
+          {data.full_name.charAt(0)}
+          {isRoot && (
+            <span className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full border-2 border-parchment-light bg-maroon text-[10px]">
               👑
-            </div>
+            </span>
           )}
         </div>
 
-        <div className="flex flex-col min-w-0 flex-1">
-          <h3 className="font-extrabold text-sm truncate text-gray-900 tracking-tight">
-            {data.full_name}
-          </h3>
-          <p className="text-[10px] text-gray-500 font-medium uppercase tracking-wider mt-0.5">
-            {data.role === "ROOT"
-              ? "Patriarch / Matriarch"
-              : data.role === "SPOUSE"
-                ? "Spouse"
-                : "Family Member"}
+        <div className="relative flex min-w-0 flex-1 flex-col">
+          <h3 className="truncate text-sm font-bold tracking-tight text-ink">{data.full_name}</h3>
+          <p className="mt-0.5 text-[10px] font-semibold tracking-wider text-[#6B4A2E]">
+            {isRoot ? "मूल पुरुष / स्त्री" : data.role === "SPOUSE" ? "जीवनसाथी" : "परिवार सदस्य"}
           </p>
-          <span
-            className={cn(
-              "text-[9px] font-bold mt-1 px-1.5 py-0.5 rounded-full w-fit",
-              isMale ? "bg-sky-50 text-sky-600" : "bg-rose-50 text-rose-600",
-            )}
-          >
-            {data.gender}
+          <span className="mt-1 w-fit rounded-full border border-gold-dark/50 bg-parchment px-2 py-0.5 text-[9px] font-bold text-maroon">
+            {isMale ? "पुरुष" : "स्त्री"}
           </span>
         </div>
 
-        <Handle
-          type="source"
-          position={Position.Bottom}
-          className="!opacity-0"
-        />
+        <Handle type="source" position={Position.Bottom} className="!opacity-0" />
       </div>
 
-      {/* Level Tag */}
       <div
         className={cn(
-          "absolute -top-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[9px] font-bold shadow-sm border border-white",
-          data.role === "ROOT"
-            ? "bg-amber-600 text-white"
-            : "bg-gray-800 text-white",
+          "absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-gold px-2.5 py-0.5 text-[9px] font-bold shadow-sm",
+          isRoot ? "bg-maroon text-gold-light" : "bg-maroon-deep text-parchment-light",
         )}
       >
-        {data.role === "ROOT" ? "Root" : `Level ${data.level}`}
+        {isRoot ? "मूल" : `पीढ़ी ${data.level}`}
       </div>
     </div>
   );

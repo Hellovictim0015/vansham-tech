@@ -1,162 +1,94 @@
 "use client";
 
 import React, { useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import { CheckCircle2, Circle } from "lucide-react";
+import { CheckCircle2, Circle, Dna } from "lucide-react";
 import OrderDnaTestForm from "./components/OrderDnaTestForm";
+import { useT } from "@/providers/I18nProvider";
+import { PageHeader, Panel } from "@/components/vansham/PageHeader";
 
 const ANALYSIS_LEVELS = [
-  {
-    id: "basic",
-    title: "Basic Scan",
-    description: "Universal DNA insights only",
-    color: "bg-orange-200",
-  },
-  {
-    id: "advanced",
-    title: "Advanced Scan",
-    description: "Universal + family matching",
-    color: "bg-orange-300",
-  },
-  {
-    id: "complete",
-    title: "Complete Scan",
-    description: "Universal + Health + Aging",
-    color: "bg-orange-400",
-  },
+  { id: "basic", title: "मूल जाँच", description: "केवल सामान्य डीएनए जानकारी" },
+  { id: "advanced", title: "उन्नत जाँच", description: "सामान्य + पारिवारिक मिलान" },
+  { id: "complete", title: "संपूर्ण जाँच", description: "सामान्य + स्वास्थ्य + आयु-विश्लेषण" },
 ];
 
 const INSIGHTS_INFO = [
-  {
-    title: "Universal",
-    items: [
-      "Ancestral origins",
-      "Family connections",
-      "Migration patterns",
-      "Ethnic composition",
-    ],
-  },
-  {
-    title: "Health",
-    items: [
-      "Genetic risk factors",
-      "Nutrition insights",
-      "Lifestyle recommend",
-      "Carrier status",
-    ],
-  },
-  {
-    title: "Aging",
-    items: [
-      "Biological age",
-      "Cellular aging speed",
-      "Longevity markers",
-      "Age-related insights",
-    ],
-  },
+  { title: "सामान्य", items: ["पैतृक मूल", "पारिवारिक संबंध", "प्रवास के पैटर्न", "जातीय संरचना"] },
+  { title: "स्वास्थ्य", items: ["आनुवंशिक जोखिम", "पोषण संबंधी जानकारी", "जीवनशैली की सलाह", "वाहक स्थिति"] },
+  { title: "आयु", items: ["जैविक आयु", "कोशिकीय बुढ़ापे की गति", "दीर्घायु के संकेतक", "आयु-संबंधी जानकारी"] },
 ];
 
 export default function DnaDiscoveryPage() {
+  const t = useT();
   const [selectedLevel, setSelectedLevel] = useState("basic");
   const [showOrderForm, setShowOrderForm] = useState(false);
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="max-w-5xl mx-auto space-y-8 pb-10 relative p-4 md:p-6"
-    >
-      {/* Header */}
-      <h1 className="text-2xl md:text-4xl font-serif font-bold text-[#9a3412] text-center mb-6 md:mb-8">
-        DNA Discovery
-      </h1>
+    <div className="relative mx-auto max-w-5xl space-y-8 p-4 pb-12 md:p-8">
+      <PageHeader
+        icon={<Dna className="size-7" />}
+        title={t("nav.dna")}
+        sub="अपने पूर्वजों की आनुवंशिक कहानी जानिए।"
+      />
 
-      {/* Status Section */}
-      <div className="flex flex-col md:flex-row gap-6 items-stretch">
-        <div className="flex-1 bg-white rounded-xl shadow-sm border border-orange-100 p-6 flex items-center justify-center">
-          <h2 className="text-xl font-bold text-gray-800">
-            Status : <span className="text-gray-600">Not Tested</span>
+      <div className="vs-rise grid gap-5 md:grid-cols-2" style={{ animationDelay: ".06s" }}>
+        <div className="vs-card flex items-center justify-center rounded-md p-6">
+          <h2 className="text-xl font-bold text-ink">
+            स्थिति: <span className="text-[#6B4A2E]">जाँच नहीं हुई</span>
           </h2>
         </div>
-        <button
-          onClick={() => setShowOrderForm(true)}
-          className="flex-1 bg-[#9a3412] text-white rounded-xl shadow-lg shadow-orange-900/20 hover:bg-[#7c2d12] transition-colors p-6 text-xl font-bold"
-        >
-          Order DNA Test
+        <button onClick={() => setShowOrderForm(true)} className="vs-btn !min-h-[72px] text-xl">
+          डीएनए जाँच मँगवाइए
         </button>
       </div>
 
-      {/* Analysis Level Section */}
-      <div className="bg-[#e7e5e4]/50 rounded-2xl md:rounded-3xl p-5 md:p-8 space-y-6">
-        <h2 className="text-2xl font-bold text-[#9a3412] mb-6">
-          Choose DNA Analysis Level
-        </h2>
+      <Panel delay={0.1}>
+        <h2 className="mb-6 font-display text-2xl text-maroon">डीएनए विश्लेषण का स्तर चुनिए</h2>
         <div className="space-y-4">
-          {ANALYSIS_LEVELS.map((level) => (
-            <div
-              key={level.id}
-              onClick={() => setSelectedLevel(level.id)}
-              className={`relative cursor-pointer transition-all duration-300 ${
-                selectedLevel === level.id
-                  ? "ring-2 ring-[#9a3412] shadow-md transform scale-[1.01]"
-                  : "hover:bg-opacity-80"
-              } ${level.color} rounded-lg p-6 flex items-center gap-4`}
-            >
-              <div className="flex-shrink-0">
-                {selectedLevel === level.id ? (
-                  <CheckCircle2 className="w-6 h-6 text-black" />
-                ) : (
-                  <Circle className="w-6 h-6 text-black/50" />
-                )}
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-[#7c2d12]">
-                  {level.title}
-                </h3>
-                <p className="text-[#7c2d12]/80 font-medium">
-                  {level.description}
-                </p>
-              </div>
-            </div>
-          ))}
+          {ANALYSIS_LEVELS.map((level) => {
+            const on = selectedLevel === level.id;
+            return (
+              <button
+                key={level.id}
+                onClick={() => setSelectedLevel(level.id)}
+                aria-pressed={on}
+                className={`flex w-full items-center gap-4 rounded-md border-2 p-5 text-left transition-all duration-300 ${
+                  on
+                    ? "scale-[1.01] border-maroon bg-parchment-light shadow-[0_10px_20px_rgba(60,30,10,.2)]"
+                    : "border-gold-dark/50 bg-parchment-light/50 hover:bg-parchment-light"
+                }`}
+              >
+                {on ? <CheckCircle2 className="size-6 shrink-0 text-maroon" /> : <Circle className="size-6 shrink-0 text-gold-dark" />}
+                <div>
+                  <h3 className="text-xl font-bold text-maroon">{level.title}</h3>
+                  <p className="font-medium text-[#5A3D26]">{level.description}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      </Panel>
 
-      {/* Insights Information Section */}
-      <div className="bg-white rounded-2xl md:rounded-3xl p-5 md:p-8 shadow-sm">
-        <h2 className="text-2xl font-bold text-[#9a3412] mb-8">
-          DNA Insights Information
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8">
+      <Panel delay={0.15}>
+        <h2 className="mb-6 font-display text-2xl text-maroon">डीएनए जानकारी</h2>
+        <div className="grid gap-5 md:grid-cols-3">
           {INSIGHTS_INFO.map((section) => (
-            <div
-              key={section.title}
-              className="bg-orange-200/50 rounded-xl p-6 border border-orange-200"
-            >
-              <h3 className="text-xl font-bold text-[#9a3412] mb-4 border-b border-[#9a3412]/20 pb-2">
-                {section.title}
-              </h3>
-              <ul className="space-y-3">
+            <div key={section.title} className="vs-card rounded-md p-5">
+              <h3 className="mb-3 border-b border-gold-dark/40 pb-2 font-display text-xl text-maroon">{section.title}</h3>
+              <ul className="space-y-2.5">
                 {section.items.map((item) => (
                   <li key={item} className="flex items-center gap-3">
-                    <div className="w-4 h-4 border border-gray-500 rounded flex items-center justify-center">
-                      <div className="w-2.5 h-2.5 bg-transparent" />
-                    </div>
-                    <span className="text-gray-700 font-medium">{item}</span>
+                    <span className="size-2.5 rotate-45 bg-gold-dark" />
+                    <span className="font-medium text-[#3A2214]">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
         </div>
-      </div>
+      </Panel>
 
-      {/* Order DNA Test Form Modal */}
-      <AnimatePresence>
-        {showOrderForm && (
-          <OrderDnaTestForm onClose={() => setShowOrderForm(false)} />
-        )}
-      </AnimatePresence>
-    </motion.div>
+      {showOrderForm && <OrderDnaTestForm onClose={() => setShowOrderForm(false)} />}
+    </div>
   );
 }

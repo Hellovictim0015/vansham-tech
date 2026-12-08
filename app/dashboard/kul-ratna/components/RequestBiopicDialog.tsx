@@ -119,7 +119,7 @@ export default function RequestBiopicDialog({
           contact: user?.mobile_number || "",
         },
         theme: {
-          color: "#c2410c",
+          color: "#7a1220",
         },
         modal: {
           ondismiss: () => {
@@ -157,10 +157,10 @@ export default function RequestBiopicDialog({
         strategy="lazyOnload"
       />
       <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="sm:max-w-[600px] rounded-[2.5rem] p-0 overflow-hidden border-orange-100">
+        <DialogContent className="sm:max-w-[600px] rounded-xl p-0 overflow-hidden border-gold-dark/35">
           <div className="flex flex-col md:flex-row min-h-[400px]">
             {/* Left: Preview/Upload */}
-            <div className="md:w-5/12 bg-orange-50/50 p-8 flex flex-col items-center justify-center border-r border-orange-100 relative">
+            <div className="md:w-5/12 bg-parchment-deep/60 p-8 flex flex-col items-center justify-center border-r border-gold-dark/35 relative">
               <input
                 type="file"
                 ref={fileInputRef}
@@ -177,14 +177,14 @@ export default function RequestBiopicDialog({
                     animate={{ opacity: 1, scale: 1 }}
                     className="w-full space-y-4"
                   >
-                    <div className="aspect-square rounded-2xl overflow-hidden shadow-xl border-4 border-white ring-8 ring-orange-100/30">
+                    <div className="aspect-square rounded-lg overflow-hidden shadow-xl border-4 border-parchment-light ring-8 ring-orange-100/30">
                       <img src={preview} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => fileInputRef.current?.click()}
-                      className="w-full text-orange-700 hover:bg-orange-100 font-bold text-[10px] uppercase tracking-widest"
+                      className="w-full text-maroon hover:bg-parchment-deep/60 font-bold text-[10px] uppercase tracking-widest"
                     >
                       Change Photo
                     </Button>
@@ -195,14 +195,14 @@ export default function RequestBiopicDialog({
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     onClick={() => fileInputRef.current?.click()}
-                    className="w-full aspect-square rounded-3xl border-2 border-dashed border-orange-200 bg-white flex flex-col items-center justify-center gap-4 cursor-pointer hover:bg-orange-100/50 transition-all group p-6 text-center"
+                    className="w-full aspect-square rounded-xl border-2 border-dashed border-gold-dark/35 bg-parchment-light flex flex-col items-center justify-center gap-4 cursor-pointer hover:bg-parchment-deep/60 transition-all group p-6 text-center"
                   >
-                    <div className="p-4 rounded-2xl bg-orange-50 text-orange-500 group-hover:scale-110 transition-transform">
+                    <div className="p-4 rounded-lg bg-parchment-deep/60 text-maroon group-hover:scale-110 transition-transform">
                       <Upload className="w-8 h-8" />
                     </div>
                     <div>
-                      <p className="text-sm font-bold text-slate-800">Upload Photo</p>
-                      <p className="text-[10px] text-slate-400 mt-1 uppercase">Clear face photo preferred</p>
+                      <p className="text-sm font-bold text-ink">Upload Photo</p>
+                      <p className="text-[10px] text-[#8A6E4A] mt-1 uppercase">Clear face photo preferred</p>
                     </div>
                   </motion.div>
                 )}
@@ -213,36 +213,36 @@ export default function RequestBiopicDialog({
             <div className="md:w-7/12 p-8 md:p-10 flex flex-col">
               <DialogHeader className="mb-6 text-left">
                 <DialogTitle className="flex items-center gap-2 mb-1">
-                  <div className="p-1.5 rounded-lg bg-orange-100 text-orange-600">
+                  <div className="p-1.5 rounded-lg bg-parchment-deep/60 text-maroon">
                     <Sparkles className="w-4 h-4" />
                   </div>
-                  <span className="text-2xl font-serif italic font-bold text-slate-900 leading-none">AI Biopic Gen</span>
+                  <span className="text-2xl font-display font-bold text-ink leading-none">AI Biopic Gen</span>
                 </DialogTitle>
-                <DialogDescription className="text-slate-500 text-sm">
+                <DialogDescription className="text-[#6B4A2E] text-sm">
                   Create a cinematic tribute for {memberName}
                 </DialogDescription>
               </DialogHeader>
 
               <form onSubmit={handleSubmit} className="space-y-4 flex-1">
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Tribute Title</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8A6E4A]">Tribute Title</Label>
                   <Input
                     required
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="e.g. A Life of Service"
-                    className="rounded-xl border-orange-100 bg-orange-50/20 italic"
+                    className="rounded-xl border-gold-dark/35 bg-parchment-deep/60 italic"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Brief Bio / Bio</Label>
+                  <Label className="text-[10px] font-bold uppercase tracking-wider text-[#8A6E4A]">Brief Bio / Bio</Label>
                   <textarea
                     required
                     value={bio}
                     onChange={(e) => setBio(e.target.value)}
                     placeholder="Key life events, personality traits..."
-                    className="w-full rounded-xl border border-orange-100 bg-orange-50/20 p-3 text-sm min-h-[100px] resize-none outline-none focus:ring-2 focus:ring-orange-500 transition-all"
+                    className="w-full rounded-xl border border-gold-dark/35 bg-parchment-deep/60 p-3 text-sm min-h-[100px] resize-none outline-none focus:ring-2 focus:ring-gold transition-all"
                   />
                 </div>
 
@@ -250,7 +250,7 @@ export default function RequestBiopicDialog({
                   <Button
                     type="submit"
                     disabled={requestBiopic.isPending || verifyPayment.isPending}
-                    className="w-full rounded-2xl h-12 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white font-bold shadow-xl shadow-orange-200 transition-all flex items-center justify-center gap-2"
+                    className="w-full rounded-lg h-12 bg-gradient-to-r from-maroon to-maroon-deep hover:from-maroon-deep hover:to-maroon text-white font-bold shadow-xl shadow-black/10 transition-all flex items-center justify-center gap-2"
                   >
                     {requestBiopic.isPending || verifyPayment.isPending ? (
                       <Loader2 className="w-5 h-5 animate-spin" />
@@ -261,7 +261,7 @@ export default function RequestBiopicDialog({
                       </>
                     )}
                   </Button>
-                  <p className="text-[10px] text-center text-slate-400 mt-3 flex items-center justify-center gap-1">
+                  <p className="text-[10px] text-center text-[#8A6E4A] mt-3 flex items-center justify-center gap-1">
                     <AlertCircle className="w-3 h-3" />
                     Processing takes up to 24 hours
                   </p>

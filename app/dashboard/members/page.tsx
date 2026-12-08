@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 
 // Mock Data
 const MOCK_MEMBERS = [
-  // G1: Elders
+  // पीढ़ी 1: पूर्वज
   {
     id: 1,
     name: "Ramesh Sharma",
@@ -43,7 +43,7 @@ const MOCK_MEMBERS = [
     side: "paternal",
   },
 
-  // G2: Grandparents
+  // पीढ़ी 2: दादा-दादी
   {
     id: 3,
     name: "Rajesh Sharma",
@@ -105,7 +105,7 @@ const MOCK_MEMBERS = [
     side: "maternal",
   },
 
-  // G3: Parents / Uncles
+  // पीढ़ी 3: माता-पिता / Uncles
   {
     id: 5,
     name: "Aman Sharma",
@@ -157,7 +157,7 @@ const MOCK_MEMBERS = [
     side: "maternal",
   },
 
-  // G4: Current Generation
+  // पीढ़ी 4: वर्तमान Generation
   {
     id: 7,
     name: "Kabir Sharma",
@@ -191,11 +191,11 @@ const MOCK_MEMBERS = [
 ];
 
 const GENERATIONS = [
-  { id: "all", label: "All Records" },
-  { id: "G1", label: "G1: Elders" },
-  { id: "G2", label: "G2: Grandparents" },
-  { id: "G3", label: "G3: Parents" },
-  { id: "G4", label: "G4: Current" },
+  { id: "all", label: "सभी अभिलेख" },
+  { id: "G1", label: "पीढ़ी 1: पूर्वज" },
+  { id: "G2", label: "पीढ़ी 2: दादा-दादी" },
+  { id: "G3", label: "पीढ़ी 3: माता-पिता" },
+  { id: "G4", label: "पीढ़ी 4: वर्तमान" },
 ];
 
 export default function MembersPage() {
@@ -229,13 +229,13 @@ export default function MembersPage() {
               variant="outline"
               className="bg-accent/5 text-accent border-accent/20 uppercase tracking-[0.2em] text-[10px] font-bold px-3 py-1"
             >
-              Registry Archive
+              वंशम अभिलेखागार
             </Badge>
-            <h1 className="text-2xl md:text-4xl font-serif font-bold text-primary tracking-tight">
-              Family Members
+            <h1 className="font-display text-3xl md:text-4xl text-maroon">
+              परिवार के सदस्य
             </h1>
             <p className="text-muted-foreground text-sm font-medium">
-              Archiving {MOCK_MEMBERS.length} souls across generations.
+              पीढ़ियों में {MOCK_MEMBERS.length} परिजनों का अभिलेख।
             </p>
           </div>
 
@@ -243,16 +243,16 @@ export default function MembersPage() {
             <Button
               variant="outline"
               onClick={() => setShowInvite(true)}
-              className="rounded-2xl h-10 md:h-12 px-4 md:px-6 border-border hover:bg-muted text-primary font-bold shadow-sm text-sm md:text-base"
+              className="rounded-lg h-10 md:h-12 px-4 md:px-6 border-border hover:bg-muted text-primary font-bold shadow-sm text-sm md:text-base"
             >
-              Invite Lineage
+              वंश को आमंत्रित कीजिए
             </Button>
             <Button
               onClick={() => setShowAddMember(true)}
-              className="rounded-2xl h-10 md:h-12 px-4 md:px-6 bg-primary text-primary-foreground font-bold shadow-xl shadow-primary/20 hover:scale-105 transition-transform flex-1 md:flex-none text-sm md:text-base"
+              className="rounded-lg h-10 md:h-12 px-4 md:px-6 bg-primary text-primary-foreground font-bold shadow-xl shadow-primary/20 hover:scale-105 transition-transform flex-1 md:flex-none text-sm md:text-base"
             >
               <UserPlus className="w-5 h-5 mr-2" />
-              Add Member
+              सदस्य जोड़िए
             </Button>
           </div>
         </div>
@@ -264,28 +264,28 @@ export default function MembersPage() {
           <div className="relative w-full lg:w-96 group">
             <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-accent transition-colors" />
             <Input
-              placeholder="Search by name, role or relation..."
+              placeholder="नाम या रिश्ते से खोजिए…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-12 h-12 md:h-14 bg-white/50 backdrop-blur-sm rounded-2xl border-border focus-visible:ring-accent shadow-sm"
+              className="pl-12 h-12 md:h-14 bg-parchment-light/50 backdrop-blur-sm rounded-lg border-border focus-visible:ring-accent shadow-sm"
             />
           </div>
 
           <div className="flex items-center gap-4 w-full lg:w-auto overflow-x-auto pb-1 scrollbar-hide">
-            <div className="flex bg-muted/50 p-1.5 rounded-2xl border border-border/50 shadow-inner">
+            <div className="flex bg-muted/50 p-1.5 rounded-lg border border-border/50 shadow-inner">
               {(["all", "paternal", "maternal"] as const).map((filter) => (
                 <Button
                   key={filter}
                   variant={activeFilter === filter ? "secondary" : "ghost"}
                   size="sm"
                   onClick={() => setActiveFilter(filter)}
-                  className={`rounded-xl px-6 h-9 font-bold text-[10px] uppercase tracking-widest ${
+                  className={`rounded-xl px-6 h-9 font-bold text-[10px] tracking-wide ${
                     activeFilter === filter
-                      ? "bg-white text-primary shadow-md ring-1 ring-border/50"
+                      ? "bg-parchment-light text-primary shadow-md ring-1 ring-border/50"
                       : "text-muted-foreground hover:text-primary"
                   }`}
                 >
-                  {filter}
+                  {{ all: "सभी", paternal: "पितृ पक्ष", maternal: "मातृ पक्ष" }[filter]}
                 </Button>
               ))}
             </div>
@@ -300,10 +300,10 @@ export default function MembersPage() {
               variant={activeGeneration === gen.id ? "default" : "outline"}
               size="sm"
               onClick={() => setActiveGeneration(gen.id)}
-              className={`rounded-full h-10 px-5 font-bold text-[10px] uppercase tracking-[0.15em] transition-all ${
+              className={`rounded-full h-10 px-5 font-bold text-[10px] tracking-wide transition-all ${
                 activeGeneration === gen.id
                   ? "bg-primary text-primary-foreground shadow-lg shadow-primary/20 border-none"
-                  : "bg-white/50 border-border text-muted-foreground hover:border-accent hover:text-accent"
+                  : "bg-parchment-light/50 border-border text-muted-foreground hover:border-accent hover:text-accent"
               }`}
             >
               {gen.label}
@@ -331,15 +331,14 @@ export default function MembersPage() {
       {/* Empty State */}
       {filteredMembers.length === 0 && (
         <div className="flex flex-col items-center justify-center py-32 text-center bg-muted/10 rounded-[3rem] border border-dashed border-border/60">
-          <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-xl border mb-6">
+          <div className="w-20 h-20 bg-parchment-light rounded-full flex items-center justify-center shadow-xl border mb-6">
             <Users className="w-8 h-8 text-primary/20" />
           </div>
-          <h3 className="text-2xl font-serif font-bold text-primary mb-2">
-            No Records Found
+          <h3 className="font-display text-2xl text-maroon mb-2">
+            कोई अभिलेख नहीं मिला
           </h3>
           <p className="text-muted-foreground max-w-xs text-sm font-medium">
-            The archives reflect no such lineage. Try refining your search
-            criteria.
+            अभिलेखों में ऐसा कोई वंशज नहीं मिला। खोज बदलकर देखिए।
           </p>
           <Button
             variant="link"
@@ -350,7 +349,7 @@ export default function MembersPage() {
             }}
             className="mt-4 text-accent font-bold uppercase tracking-widest text-[10px]"
           >
-            Clear Registry Filters
+            फ़िल्टर हटाइए
           </Button>
         </div>
       )}

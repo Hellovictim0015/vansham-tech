@@ -254,9 +254,7 @@ export const calculateV2Layout = (
         id: `parent-${m.parent_id}-child-${m.id}`,
         source: String(m.parent_id),
         target: String(m.id),
-        type: "step",
-        style: { stroke: "#0ea5e9", strokeWidth: 3 },
-        animated: true,
+        type: "beam",
       });
     }
   });
@@ -279,7 +277,7 @@ export const calculateV2Layout = (
         source: String(s.member_id),
         target: String(s.spouse_id),
         type: "straight",
-        style: { stroke: "#f43f5e", strokeWidth: 3 },
+        style: { stroke: "#7A1220", strokeWidth: 2.5, strokeDasharray: "6 5" },
         animated: false,
         label: "💑",
       });

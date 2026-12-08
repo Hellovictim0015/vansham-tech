@@ -170,14 +170,14 @@ const SectionHeader = ({
     >
       <Icon className="w-4 h-4 text-white" />
     </div>
-    <h3 className="text-sm font-black uppercase tracking-widest text-slate-800">
+    <h3 className="text-sm font-bold uppercase tracking-widest text-ink">
       {title}
     </h3>
   </div>
 );
 
 const FieldLabel = ({ children }: { children: React.ReactNode }) => (
-  <Label className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+  <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase tracking-wider">
     {children}
   </Label>
 );
@@ -198,7 +198,7 @@ const TextArea = ({
     onChange={(e) => onChange(e.target.value)}
     placeholder={placeholder}
     rows={rows}
-    className="flex w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/20 focus-visible:border-orange-400 transition-colors resize-none"
+    className="flex w-full rounded-xl border border-gold-dark/35 bg-parchment-light px-3 py-2 text-sm placeholder:text-[#8A6E4A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500/20 focus-visible:border-orange-400 transition-colors resize-none"
   />
 );
 
@@ -294,15 +294,15 @@ export function MemberProfileDialog({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col rounded-3xl p-0">
+      <DialogContent className="max-w-3xl max-h-[90vh] overflow-hidden flex flex-col rounded-xl p-0">
         {/* Fixed Header */}
-        <DialogHeader className="px-8 pt-8 pb-4 border-b bg-gradient-to-r from-slate-900 to-slate-800 text-white rounded-t-3xl">
+        <DialogHeader className="px-8 pt-8 pb-4 border-b bg-gradient-to-r from-maroon-deep to-maroon text-white rounded-t-3xl">
           <div className="flex justify-between items-start">
             <div>
-              <DialogTitle className="text-2xl font-black uppercase tracking-tight">
+              <DialogTitle className="text-2xl font-bold uppercase tracking-tight">
                 Member Profile
               </DialogTitle>
-              <p className="text-slate-400 text-sm mt-1">
+              <p className="text-[#8A6E4A] text-sm mt-1">
                 {member.full_name} • {member.gender} • {member.role}
               </p>
             </div>
@@ -316,7 +316,7 @@ export function MemberProfileDialog({
             <SectionHeader
               icon={User}
               title="Personal Details"
-              color="bg-orange-600"
+              color="bg-maroon"
             />
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
@@ -325,7 +325,7 @@ export function MemberProfileDialog({
                   type="date"
                   value={form.dateOfBirth}
                   onChange={(e) => update("dateOfBirth", e.target.value)}
-                  className="border-slate-200"
+                  className="border-gold-dark/35"
                 />
               </div>
               <div className="space-y-2">
@@ -334,7 +334,7 @@ export function MemberProfileDialog({
                   value={form.placeOfBirth}
                   onChange={(e) => update("placeOfBirth", e.target.value)}
                   placeholder="e.g. Varanasi, UP"
-                  className="border-slate-200"
+                  className="border-gold-dark/35"
                 />
               </div>
               <div className="space-y-2">
@@ -343,7 +343,7 @@ export function MemberProfileDialog({
                   value={form.currentCity}
                   onChange={(e) => update("currentCity", e.target.value)}
                   placeholder="e.g. New Delhi"
-                  className="border-slate-200"
+                  className="border-gold-dark/35"
                 />
               </div>
               <div className="space-y-2">
@@ -352,7 +352,7 @@ export function MemberProfileDialog({
                   value={form.familyRole}
                   onChange={(e) => update("familyRole", e.target.value)}
                   placeholder="e.g. Grandfather, Father, Daughter"
-                  className="border-slate-200"
+                  className="border-gold-dark/35"
                 />
               </div>
             </div>
@@ -387,17 +387,17 @@ export function MemberProfileDialog({
             {form.education.map((edu, idx) => (
               <div
                 key={idx}
-                className="bg-slate-50 rounded-2xl p-5 space-y-4 border border-slate-100 relative"
+                className="bg-parchment rounded-lg p-5 space-y-4 border border-gold-dark/35 relative"
               >
                 {form.education.length > 1 && (
                   <button
                     onClick={() => removeEdu(idx)}
-                    className="absolute top-3 right-3 text-slate-400 hover:text-red-500 transition-colors"
+                    className="absolute top-3 right-3 text-[#8A6E4A] hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-[#8A6E4A] uppercase tracking-widest">
                   Education {idx + 1}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
@@ -409,7 +409,7 @@ export function MemberProfileDialog({
                         updateEdu(idx, "degreeTitle", e.target.value)
                       }
                       placeholder="e.g. MBBS, B.Tech"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -420,7 +420,7 @@ export function MemberProfileDialog({
                         updateEdu(idx, "highestQualification", e.target.value)
                       }
                       placeholder="e.g. Post Graduate"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -431,7 +431,7 @@ export function MemberProfileDialog({
                         updateEdu(idx, "fieldOfStudy", e.target.value)
                       }
                       placeholder="e.g. Medicine"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -442,7 +442,7 @@ export function MemberProfileDialog({
                         updateEdu(idx, "specialization", e.target.value)
                       }
                       placeholder="e.g. Cardiology"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -453,7 +453,7 @@ export function MemberProfileDialog({
                         updateEdu(idx, "university", e.target.value)
                       }
                       placeholder="e.g. AIIMS Delhi"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -464,7 +464,7 @@ export function MemberProfileDialog({
                         updateEdu(idx, "yearCompleted", e.target.value)
                       }
                       placeholder="e.g. 2010"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                 </div>
@@ -500,17 +500,17 @@ export function MemberProfileDialog({
             {form.careers.map((career, idx) => (
               <div
                 key={idx}
-                className="bg-slate-50 rounded-2xl p-5 space-y-4 border border-slate-100 relative"
+                className="bg-parchment rounded-lg p-5 space-y-4 border border-gold-dark/35 relative"
               >
                 {form.careers.length > 1 && (
                   <button
                     onClick={() => removeCareer(idx)}
-                    className="absolute top-3 right-3 text-slate-400 hover:text-red-500 transition-colors"
+                    className="absolute top-3 right-3 text-[#8A6E4A] hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-[#8A6E4A] uppercase tracking-widest">
                   Career {idx + 1}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
@@ -522,7 +522,7 @@ export function MemberProfileDialog({
                         updateCareer(idx, "profession", e.target.value)
                       }
                       placeholder="e.g. Doctor, Engineer"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -533,7 +533,7 @@ export function MemberProfileDialog({
                         updateCareer(idx, "jobTitle", e.target.value)
                       }
                       placeholder="e.g. Senior Surgeon"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -544,7 +544,7 @@ export function MemberProfileDialog({
                         updateCareer(idx, "organization", e.target.value)
                       }
                       placeholder="e.g. Apollo Hospitals"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -553,7 +553,7 @@ export function MemberProfileDialog({
                       value={career.status}
                       onValueChange={(v) => updateCareer(idx, "status", v)}
                     >
-                      <SelectTrigger className="border-slate-200">
+                      <SelectTrigger className="border-gold-dark/35">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -571,7 +571,7 @@ export function MemberProfileDialog({
                         updateCareer(idx, "startYear", e.target.value)
                       }
                       placeholder="e.g. 2005"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -582,7 +582,7 @@ export function MemberProfileDialog({
                         updateCareer(idx, "endYear", e.target.value)
                       }
                       placeholder="e.g. 2023 or Present"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -593,7 +593,7 @@ export function MemberProfileDialog({
                         updateCareer(idx, "yearsOfService", e.target.value)
                       }
                       placeholder="e.g. 18"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                 </div>
@@ -624,22 +624,22 @@ export function MemberProfileDialog({
             <SectionHeader
               icon={Award}
               title="Awards & Recognitions"
-              color="bg-amber-600"
+              color="bg-maroon"
             />
             {form.awards.map((award, idx) => (
               <div
                 key={idx}
-                className="bg-slate-50 rounded-2xl p-5 space-y-4 border border-slate-100 relative"
+                className="bg-parchment rounded-lg p-5 space-y-4 border border-gold-dark/35 relative"
               >
                 {form.awards.length > 1 && (
                   <button
                     onClick={() => removeAward(idx)}
-                    className="absolute top-3 right-3 text-slate-400 hover:text-red-500 transition-colors"
+                    className="absolute top-3 right-3 text-[#8A6E4A] hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-[#8A6E4A] uppercase tracking-widest">
                   Award {idx + 1}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
@@ -649,7 +649,7 @@ export function MemberProfileDialog({
                       value={award.name}
                       onChange={(e) => updateAward(idx, "name", e.target.value)}
                       placeholder="e.g. Padma Shri"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -658,7 +658,7 @@ export function MemberProfileDialog({
                       value={award.year}
                       onChange={(e) => updateAward(idx, "year", e.target.value)}
                       placeholder="e.g. 2015"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2 col-span-2">
@@ -669,7 +669,7 @@ export function MemberProfileDialog({
                         updateAward(idx, "awardedBy", e.target.value)
                       }
                       placeholder="e.g. Government of India"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                 </div>
@@ -687,7 +687,7 @@ export function MemberProfileDialog({
             <Button
               variant="outline"
               onClick={addAward}
-              className="w-full border-dashed border-amber-300 text-amber-600 hover:bg-amber-50 rounded-xl"
+              className="w-full border-dashed border-amber-300 text-maroon hover:bg-parchment-deep/60 rounded-xl"
             >
               <Plus className="w-4 h-4 mr-2" /> Add Award
             </Button>
@@ -765,17 +765,17 @@ export function MemberProfileDialog({
             {form.milestones.map((ms, idx) => (
               <div
                 key={idx}
-                className="bg-slate-50 rounded-2xl p-5 space-y-4 border border-slate-100 relative"
+                className="bg-parchment rounded-lg p-5 space-y-4 border border-gold-dark/35 relative"
               >
                 {form.milestones.length > 1 && (
                   <button
                     onClick={() => removeMilestone(idx)}
-                    className="absolute top-3 right-3 text-slate-400 hover:text-red-500 transition-colors"
+                    className="absolute top-3 right-3 text-[#8A6E4A] hover:text-red-500 transition-colors"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
                 )}
-                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
+                <p className="text-[10px] font-bold text-[#8A6E4A] uppercase tracking-widest">
                   Milestone {idx + 1}
                 </p>
                 <div className="grid grid-cols-2 gap-4">
@@ -787,7 +787,7 @@ export function MemberProfileDialog({
                         updateMilestone(idx, "year", e.target.value)
                       }
                       placeholder="e.g. 1990"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                   <div className="space-y-2">
@@ -798,7 +798,7 @@ export function MemberProfileDialog({
                         updateMilestone(idx, "title", e.target.value)
                       }
                       placeholder="e.g. First in Family to Graduate"
-                      className="border-slate-200"
+                      className="border-gold-dark/35"
                     />
                   </div>
                 </div>
@@ -824,7 +824,7 @@ export function MemberProfileDialog({
         </div>
 
         {/* Fixed Footer */}
-        <DialogFooter className="px-8 py-5 border-t bg-slate-50 rounded-b-3xl flex gap-3">
+        <DialogFooter className="px-8 py-5 border-t bg-parchment rounded-b-3xl flex gap-3">
           <Button
             variant="outline"
             onClick={onClose}
@@ -834,7 +834,7 @@ export function MemberProfileDialog({
           </Button>
           <Button
             onClick={handleSave}
-            className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 rounded-xl font-bold px-8"
+            className="bg-gradient-to-r from-maroon to-maroon-deep hover:from-maroon-deep hover:to-maroon rounded-xl font-bold px-8"
           >
             <Save className="w-4 h-4 mr-2" />
             Save Profile

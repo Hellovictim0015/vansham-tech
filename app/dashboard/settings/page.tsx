@@ -1,68 +1,76 @@
 "use client";
 
-import { motion } from "motion/react";
-import { Settings, User, Bell, Lock, Palette, Globe } from "lucide-react";
+import { Settings, User, Bell, Lock, Palette, Globe, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { PageHeader, Panel } from "@/components/vansham/PageHeader";
+import { LanguageGrid } from "@/components/vansham/LanguagePicker";
+import { TOUR_REPLAY_EVENT } from "@/components/vansham/DemoTour";
+import { useT } from "@/providers/I18nProvider";
+import { useRouter } from "next/navigation";
+import { PlayCircle } from "lucide-react";
+
+const ITEMS = [
+  { icon: User, label: "प्रोफ़ाइल सेटिंग्स", description: "अपनी व्यक्तिगत जानकारी बदलिए", href: "/dashboard/profile" },
+  { icon: Bell, label: "सूचनाएँ", description: "सूचनाओं की पसंद तय कीजिए" },
+  { icon: Lock, label: "गोपनीयता व सुरक्षा", description: "तय कीजिए कि आपका डेटा कौन देख सकता है" },
+  { icon: Palette, label: "रूप-रंग", description: "वेबसाइट का रूप अपनी पसंद से बदलिए" },
+];
 
 export default function SettingsPage() {
-  const settingsItems = [
-    {
-      icon: User,
-      label: "Profile Settings",
-      description: "Update your personal information",
-    },
-    {
-      icon: Bell,
-      label: "Notifications",
-      description: "Manage notification preferences",
-    },
-    {
-      icon: Lock,
-      label: "Privacy & Security",
-      description: "Control who can see your data",
-    },
-    {
-      icon: Palette,
-      label: "Appearance",
-      description: "Customize the look and feel",
-    },
-    { icon: Globe, label: "Language", description: "Change display language" },
-  ];
-
+  const t = useT();
+  const router = useRouter();
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="max-w-6xl mx-auto p-4 md:p-6"
-    >
-      <div className="bg-white rounded-2xl shadow-lg p-8">
-        <div className="flex items-center gap-3 mb-6">
-          <Settings className="w-8 h-8 text-[#c2410c]" />
-          <h1 className="text-2xl font-serif font-bold text-[#c2410c]">
-            Settings
-          </h1>
+    <div className="mx-auto max-w-4xl p-4 md:p-8">
+      <PageHeader icon={<Settings className="size-7" />} title={t("nav.settings")} sub={t("set.sub")} />
+      <Panel delay={0.08}>
+        <div className="mb-5">
+          <div className="mb-3 flex items-center gap-3">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-maroon text-gold-light"><Globe className="size-5" /></div>
+            <div>
+              <p className="font-bold text-ink">{t("set.language")}</p>
+              <p className="text-sm text-[#6B4A2E]">{t("set.languagedesc")}</p>
+            </div>
+          </div>
+          <LanguageGrid />
         </div>
-        <p className="text-gray-600">Customize your Vansham experience.</p>
-        <div className="mt-8 space-y-3">
-          {settingsItems.map((item, i) => {
+        <button
+          type="button"
+          onClick={() => { router.push("/dashboard"); setTimeout(() => window.dispatchEvent(new Event(TOUR_REPLAY_EVENT)), 700); }}
+          className="vs-card group mb-3 flex w-full items-center gap-4 rounded-md p-4 text-left transition-all hover:-translate-y-0.5"
+        >
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-maroon text-gold-light"><PlayCircle className="size-5" /></div>
+          <div className="min-w-0 flex-1"><p className="font-bold text-ink">{t("set.tour")}</p><p className="text-sm text-[#6B4A2E]">{t("set.tourdesc")}</p></div>
+          <ChevronRight className="size-5 text-maroon transition-transform group-hover:translate-x-1" />
+        </button>
+        <div className="space-y-3">
+          {ITEMS.map((item) => {
             const Icon = item.icon;
-            return (
-              <div
-                key={i}
-                className="bg-orange-50 rounded-xl p-4 flex items-center gap-4 hover:bg-orange-100 transition-colors cursor-pointer"
-              >
-                <div className="w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-sm">
-                  <Icon className="w-5 h-5 text-[#c2410c]" />
+            const inner = (
+              <>
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-full border-2 border-gold bg-maroon text-gold-light">
+                  <Icon className="size-5" />
                 </div>
-                <div className="flex-1">
-                  <p className="font-medium text-gray-800">{item.label}</p>
-                  <p className="text-sm text-gray-500">{item.description}</p>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold text-ink">{item.label}</p>
+                  <p className="text-sm text-[#6B4A2E]">{item.description}</p>
                 </div>
-                <span className="text-gray-400">→</span>
+                <ChevronRight className="size-5 text-maroon transition-transform group-hover:translate-x-1" />
+              </>
+            );
+            const cls =
+              "vs-card group flex items-center gap-4 rounded-md p-4 transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(60,30,10,.18)]";
+            return item.href ? (
+              <Link key={item.label} href={item.href} className={cls}>
+                {inner}
+              </Link>
+            ) : (
+              <div key={item.label} className={`${cls} cursor-pointer`}>
+                {inner}
               </div>
             );
           })}
         </div>
-      </div>
-    </motion.div>
+      </Panel>
+    </div>
   );
 }

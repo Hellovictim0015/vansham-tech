@@ -44,84 +44,732 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  --font-sans: var(--font-inter);
-  --font-serif: var(--font-fraunces);
+  /* Vansham palette */
+  --color-maroon: #7a1220;
+  --color-maroon-deep: #5e0e18;
+  --color-gold: #d4a843;
+  --color-gold-light: #e9c46a;
+  --color-gold-dark: #a67420;
+  --color-parchment: #f4e7c6;
+  --color-parchment-deep: #ebd39b;
+  --color-parchment-light: #fbf1d4;
+  --color-ink: #2b1810;
+
+  --font-sans: var(--font-deva), var(--font-inter), var(--font-bn), var(--font-te), var(--font-ta), var(--font-gu), var(--font-kn), var(--font-or), var(--font-ml), var(--font-pa), var(--font-ar), var(--font-sat), var(--font-mni), serif;
+  --font-serif: var(--font-deva), var(--font-fraunces), var(--font-bn), var(--font-te), var(--font-ta), var(--font-gu), var(--font-kn), var(--font-or), var(--font-ml), var(--font-pa), var(--font-ar), var(--font-sat), var(--font-mni), serif;
+  --font-display: var(--font-yatra), var(--font-deva), var(--font-bn), var(--font-te), var(--font-ta), var(--font-gu), var(--font-kn), var(--font-or), var(--font-ml), var(--font-pa), var(--font-ar), var(--font-sat), var(--font-mni), serif;
+  --font-accent: var(--font-cormorant), serif;
 }
 
 :root {
-  --radius: 1rem;
-  --background: oklch(0.985 0.01 70);
-  --foreground: oklch(0.15 0.02 20);
-  --card: oklch(0.99 0.01 70);
-  --card-foreground: oklch(0.15 0.02 20);
-  --popover: oklch(0.99 0.01 70);
-  --popover-foreground: oklch(0.15 0.02 20);
-  --primary: oklch(0.25 0.02 20);
-  --primary-foreground: oklch(0.985 0.01 70);
-  --secondary: oklch(0.95 0.02 70);
-  --secondary-foreground: oklch(0.25 0.02 20);
-  --muted: oklch(0.94 0.02 70);
-  --muted-foreground: oklch(0.45 0.03 20);
-  --accent: oklch(0.55 0.18 45);
-  --accent-foreground: oklch(0.985 0.02 70);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.9 0.02 70);
-  --input: oklch(0.9 0.02 70);
-  --ring: oklch(0.55 0.18 45);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.25 0.02 20);
-  --sidebar-foreground: oklch(0.985 0.01 70);
-  --sidebar-primary: oklch(0.55 0.18 45);
-  --sidebar-primary-foreground: oklch(0.985 0.01 70);
-  --sidebar-accent: oklch(0.35 0.03 20);
-  --sidebar-accent-foreground: oklch(0.985 0.01 70);
-  --sidebar-border: oklch(0.3 0.02 20);
-  --sidebar-ring: oklch(0.55 0.18 45);
+  --radius: 0.6rem;
+  --background: #f4e7c6;
+  --foreground: #2b1810;
+  --card: #fbf1d4;
+  --card-foreground: #2b1810;
+  --popover: #fbf1d4;
+  --popover-foreground: #2b1810;
+  --primary: #7a1220;
+  --primary-foreground: #fbefd0;
+  --secondary: #ebd39b;
+  --secondary-foreground: #5e0e18;
+  --muted: #efdcab;
+  --muted-foreground: #6b4a2e;
+  --accent: #d4a843;
+  --accent-foreground: #3b1c0a;
+  --destructive: #b3261e;
+  --border: #c9a15a;
+  --input: #b98a3e;
+  --ring: #d4a843;
+  --chart-1: #7a1220;
+  --chart-2: #d4a843;
+  --chart-3: #4e6b2b;
+  --chart-4: #a67420;
+  --chart-5: #b3261e;
+  --sidebar: #ebd39b;
+  --sidebar-foreground: #2b1810;
+  --sidebar-primary: #7a1220;
+  --sidebar-primary-foreground: #fbefd0;
+  --sidebar-accent: #7a1220;
+  --sidebar-accent-foreground: #fbefd0;
+  --sidebar-border: #b8862b;
+  --sidebar-ring: #d4a843;
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --background: #1c090c;
+  --foreground: #f3e3be;
+  --card: #2e0f14;
+  --card-foreground: #f3e3be;
+  --popover: #2e0f14;
+  --popover-foreground: #f3e3be;
+  --primary: #d4a843;
+  --primary-foreground: #3b1c0a;
+  --secondary: #3a1a1f;
+  --secondary-foreground: #f3e3be;
+  --muted: #3a1a1f;
+  --muted-foreground: #c9ae78;
+  --accent: #7a1220;
+  --accent-foreground: #fbefd0;
+  --destructive: #e0574d;
+  --border: rgba(233, 196, 106, 0.25);
+  --input: rgba(233, 196, 106, 0.3);
+  --ring: #d4a843;
+  --sidebar: #2e0f14;
+  --sidebar-foreground: #f3e3be;
+  --sidebar-primary: #d4a843;
+  --sidebar-primary-foreground: #3b1c0a;
+  --sidebar-accent: #7a1220;
+  --sidebar-accent-foreground: #fbefd0;
+  --sidebar-border: rgba(233, 196, 106, 0.25);
+  --sidebar-ring: #d4a843;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
+    font-family: var(--font-deva), var(--font-inter), var(--font-bn), var(--font-te), var(--font-ta), var(--font-gu), var(--font-kn), var(--font-or), var(--font-ml), var(--font-pa), var(--font-ar), var(--font-sat), var(--font-mni), serif;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
   }
+  ::selection {
+    background: #d4a843;
+    color: #3b1c0a;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #b8862b;
+    border-radius: 8px;
+    border: 2px solid #f4e7c6;
+  }
+  ::-webkit-scrollbar-track {
+    background: #ebd39b;
+  }
+}
+
+/* ───────────── Sacred animated background (chakra · helix · expanding rings) ───────────── */
+.vs-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  contain: strict;
+}
+.vs-bg-fixed {
+  position: fixed;
+}
+.vs-bg svg g,
+.vs-bg svg circle {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.vs-bg-chakra {
+  position: absolute;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  will-change: transform;
+}
+.vs-bg-helix {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 120px;
+  overflow: hidden;
+}
+.vs-bg .bg-spin {
+  animation: bgspin 170s linear infinite;
+}
+.vs-bg .bg-spinr {
+  animation: bgspinr 110s linear infinite;
+}
+.vs-bg .bg-ring {
+  animation: bgexpand 21s linear infinite;
+}
+.vs-bg .bg-drift {
+  animation: bgdrift 22s linear infinite;
+  will-change: transform;
+}
+.vs-bg .bg-star {
+  animation: bgtwinkle 6s ease-in-out infinite;
+}
+@keyframes bgspin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes bgspinr {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+@keyframes bgexpand {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(2.3);
+    opacity: 0;
+  }
+}
+@keyframes bgdrift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-120px);
+  }
+}
+@keyframes bgtwinkle {
+  0%,
+  100% {
+    opacity: 0.1;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* ───────────── Farmaan scroll ───────────── */
+.vs-roller {
+  position: relative;
+  height: 38px;
+  margin: 0 -6px;
+  z-index: 3;
+}
+.vs-roller-bar {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 4px;
+  height: 30px;
+  border-radius: 15px;
+  background: linear-gradient(#9a5527, #5b2a10 55%, #33170a);
+  box-shadow: 0 10px 18px rgba(0, 0, 0, 0.45);
+}
+.vs-roller-cap {
+  position: absolute;
+  top: 0;
+  width: 30px;
+  height: 38px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, #8c6416, #f1d58a 45%, #8c6416);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.vs-roller-cap.l {
+  left: 0;
+}
+.vs-roller-cap.r {
+  right: 0;
+}
+.vs-roller.sm {
+  height: 26px;
+  margin: 0 -8px;
+}
+.vs-roller.sm .vs-roller-bar {
+  left: 8px;
+  right: 8px;
+  top: 3px;
+  height: 20px;
+  border-radius: 10px;
+}
+.vs-roller.sm .vs-roller-cap {
+  width: 18px;
+  height: 26px;
+  border-radius: 6px;
+}
+.vs-paper {
+  position: relative;
+  box-sizing: border-box;
+  border-left: 1.5px solid #a67420;
+  border-right: 1.5px solid #a67420;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 210, 0.75), transparent 62%),
+    linear-gradient(90deg, rgba(120, 70, 20, 0.22), transparent 6%, transparent 94%, rgba(120, 70, 20, 0.22)),
+    #ebd39b;
+  box-shadow: inset 0 0 60px rgba(122, 72, 20, 0.25);
+  color: #2b1810;
+}
+.vs-paper-frame {
+  position: absolute;
+  inset: 10px;
+  border: 2px double #a67420;
+  pointer-events: none;
+}
+/* grid-rows unroll (no layout JS, GPU friendly) */
+.vs-unroll {
+  display: grid;
+  grid-template-rows: 0fr;
+  animation: vsUnroll 1.15s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s forwards;
+}
+.vs-unroll > .vs-unroll-in {
+  overflow: hidden;
+  min-height: 0;
+}
+@keyframes vsUnroll {
+  to {
+    grid-template-rows: 1fr;
+  }
+}
+.vs-ink {
+  opacity: 0;
+  animation: vsInk 0.7s ease-out 0.75s forwards;
+}
+@keyframes vsInk {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.vs-rise {
+  animation: vsRise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes vsRise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* finial + waving red cloth */
+.vs-fin {
+  position: absolute;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+.vs-fin.r {
+  left: 100%;
+}
+.vs-fin.l {
+  right: 100%;
+  transform: scaleX(-1);
+}
+.vs-fin svg {
+  display: block;
+  overflow: visible;
+}
+.fin .cloth {
+  transform-origin: 3.5px 27px;
+  animation: clothSway 3.3s ease-in-out infinite alternate;
+}
+@keyframes clothSway {
+  from {
+    transform: rotate(-8deg) skewX(-5deg);
+  }
+  to {
+    transform: rotate(10deg) skewX(6deg);
+  }
+}
+@media (max-width: 760px) {
+  .fin {
+    display: none;
+  }
+}
+
+/* ───────────── Farmaan dialog (every popup in the app) ───────────── */
+[data-slot="dialog-overlay"] {
+  background: rgba(28, 9, 12, 0.72) !important;
+  backdrop-filter: blur(2px);
+}
+[data-slot="dialog-content"].vs-dlg {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 210, 0.8), transparent 60%),
+    linear-gradient(90deg, rgba(120, 70, 20, 0.2), transparent 6%, transparent 94%, rgba(120, 70, 20, 0.2)),
+    #ebd39b !important;
+  color: #2b1810;
+  border: 1.5px solid #a67420 !important;
+  border-radius: 2px !important;
+  box-shadow:
+    inset 0 0 60px rgba(122, 72, 20, 0.25),
+    0 30px 60px rgba(0, 0, 0, 0.55) !important;
+  overflow: visible !important;
+  animation: none !important;
+}
+[data-slot="dialog-content"].vs-dlg[data-state="open"] {
+  animation: vsDlgOpen 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both !important;
+}
+[data-slot="dialog-content"].vs-dlg[data-state="closed"] {
+  animation: vsDlgClose 0.3s ease-in both !important;
+}
+[data-slot="dialog-content"].vs-dlg > .vs-dlg-roller {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  height: 26px;
+  z-index: 5;
+  pointer-events: none;
+}
+.vs-dlg-roller.t {
+  top: -16px;
+}
+.vs-dlg-roller.b {
+  bottom: -16px;
+}
+[data-slot="dialog-content"].vs-dlg > .vs-dlg-frame {
+  position: absolute;
+  inset: 8px;
+  border: 1.5px double #a67420;
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes vsDlgOpen {
+  from {
+    clip-path: inset(-60px -120px 100% -120px);
+    opacity: 0.4;
+  }
+  to {
+    clip-path: inset(-60px -120px -60px -120px);
+    opacity: 1;
+  }
+}
+@keyframes vsDlgClose {
+  from {
+    clip-path: inset(-60px -120px -60px -120px);
+    opacity: 1;
+  }
+  to {
+    clip-path: inset(-60px -120px 100% -120px);
+    opacity: 0;
+  }
+}
+[data-slot="dialog-content"].vs-dlg[data-state="open"] > *:not(.vs-dlg-roller):not(.vs-dlg-frame) {
+  animation: vsInk 0.5s ease-out 0.3s both;
+}
+
+/* ───────────── Tree: wind sway, medallions, energy beam ───────────── */
+.vs-tree {
+  display: block;
+  cursor: pointer;
+}
+.vs-tree .cl,
+.vs-treewrap .cl {
+  animation: trCl1 3.4s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.vs-tree .cl.b,
+.vs-treewrap .cl.b {
+  animation-name: trCl2;
+  animation-duration: 4.1s;
+}
+.vs-tree .lf,
+.vs-treewrap .lf {
+  transform-origin: 0 0;
+  animation: trLf 1.5s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.vs-tree .lf.b,
+.vs-treewrap .lf.b {
+  animation-duration: 1.9s;
+}
+.vs-tree .lf.c,
+.vs-treewrap .lf.c {
+  animation-duration: 1.2s;
+}
+.vs-tree .gr,
+.vs-treewrap .gr {
+  transform-origin: 0 0;
+  animation: trGr 2.1s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+.vs-tree:hover .cl,
+.vs-tree:hover .lf,
+.vs-tree:hover .gr,
+.vs-treewrap:hover .cl,
+.vs-treewrap:hover .lf,
+.vs-treewrap:hover .gr {
+  animation-play-state: running;
+}
+@keyframes trCl1 {
+  from {
+    transform: rotate(-2.2deg) translateX(-1px);
+  }
+  to {
+    transform: rotate(3.4deg) translateX(2px);
+  }
+}
+@keyframes trCl2 {
+  from {
+    transform: rotate(-3.2deg);
+  }
+  to {
+    transform: rotate(2.6deg) translateX(1.5px);
+  }
+}
+@keyframes trLf {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes trGr {
+  from {
+    transform: rotate(-5deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+.vs-mdl {
+  transition:
+    box-shadow 0.2s,
+    scale 0.2s;
+}
+.vs-mdl:hover {
+  scale: 1.1;
+}
+.vs-bud {
+  animation:
+    budGlow 2.6s ease-out infinite,
+    budFloat 3.2s ease-in-out infinite;
+}
+@keyframes budGlow {
+  0% {
+    box-shadow:
+      0 0 0 0 rgba(233, 196, 106, 0.85),
+      0 0 0 0 rgba(122, 18, 32, 0.4);
+  }
+  70% {
+    box-shadow:
+      0 0 0 16px rgba(233, 196, 106, 0),
+      0 0 0 30px rgba(122, 18, 32, 0);
+  }
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(233, 196, 106, 0),
+      0 0 0 0 rgba(122, 18, 32, 0);
+  }
+}
+@keyframes budFloat {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.07);
+  }
+}
+
+/* continuous repulsor-style energy beam on React Flow edges */
+.vs-flow .react-flow__edge-path {
+  stroke-linecap: round;
+}
+.vs-beam-glow {
+  fill: none;
+  stroke: var(--beam, #ff8a1f);
+  stroke-width: 9;
+  opacity: 0.28;
+  filter: blur(3px);
+  animation: bmP 1.4s ease-in-out infinite;
+}
+.vs-beam-core {
+  fill: none;
+  stroke: var(--beam, #ff8a1f);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.vs-beam-white {
+  fill: none;
+  stroke: #fff6dc;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+.vs-beam-dn {
+  fill: none;
+  stroke: #fffbe8;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 14 26;
+  animation: bmDn 0.9s linear infinite;
+}
+@keyframes bmDn {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+@keyframes bmP {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+  50% {
+    opacity: 0.42;
+  }
+}
+
+/* shared small utilities */
+.vs-nav:hover {
+  background: rgba(122, 18, 32, 0.1);
+}
+.vs-card {
+  background: #fbf1d4;
+  border: 1.5px solid #a67420;
+  box-shadow: 0 8px 18px rgba(60, 30, 10, 0.12);
+}
+.vs-panel {
+  position: relative;
+  border: 1.5px solid #a67420;
+  background: radial-gradient(ellipse at 50% 0%, #f9edcb, #ebd39b 90%);
+  box-shadow:
+    inset 0 0 60px rgba(122, 72, 20, 0.22),
+    0 10px 24px rgba(60, 30, 10, 0.14);
+}
+.vs-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 8px;
+  background: linear-gradient(#8e1626, #5e0e18);
+  border: 2px solid #d4a843;
+  color: #fbefd0;
+  font-weight: 700;
+  box-shadow: 0 5px 0 #3b0a10, 0 10px 18px rgba(60, 30, 10, 0.3);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s,
+    filter 0.15s;
+}
+.vs-btn:hover {
+  filter: brightness(1.12);
+  transform: translateY(-1px);
+}
+.vs-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #3b0a10;
+}
+.vs-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.vs-btn-ghost {
+  background: rgba(251, 241, 212, 0.6);
+  color: #7a1220;
+  border-color: #7a1220;
+  box-shadow: none;
+}
+.vs-input {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 16px;
+  font-size: 16px;
+  font-family: inherit;
+  color: #2b1810;
+  background: #fcf4dc;
+  border: 1.5px solid #8c5e1a;
+  border-radius: 6px;
+  outline: none;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.vs-input:focus {
+  border-color: #7a1220;
+  box-shadow: 0 0 0 3px rgba(212, 168, 67, 0.45);
+}
+.vs-input::placeholder {
+  color: #8a6e4a;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vs-bg *,
+  .fin .cloth,
+  .vs-tree *,
+  .vs-treewrap *,
+  .vs-bud,
+  .vs-beam-glow,
+  .vs-beam-dn {
+    animation: none !important;
+  }
+  .vs-unroll {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+  .vs-ink,
+  .vs-rise {
+    animation-duration: 0.01s;
+    animation-delay: 0s;
+  }
+}
+
+/* ───────────── Farmaan modal (custom, non-Radix popups) ───────────── */
+.vs-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 36px 28px;
+  background: rgba(28, 9, 12, 0.72);
+  backdrop-filter: blur(2px);
+  animation: vsFade 0.25s ease-out both;
+}
+@keyframes vsFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.vs-modal-panel {
+  position: relative;
+  width: 100%;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 210, 0.8), transparent 60%),
+    linear-gradient(90deg, rgba(120, 70, 20, 0.2), transparent 6%, transparent 94%, rgba(120, 70, 20, 0.2)),
+    #ebd39b;
+  color: #2b1810;
+  border: 1.5px solid #a67420;
+  box-shadow:
+    inset 0 0 60px rgba(122, 72, 20, 0.25),
+    0 30px 60px rgba(0, 0, 0, 0.55);
+  animation: vsDlgOpen 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.vs-modal-panel > .vs-dlg-roller {
+  position: absolute;
+  left: -12px;
+  right: -12px;
+  height: 26px;
+  z-index: 5;
+  pointer-events: none;
+}
+.vs-modal-panel > .vs-dlg-frame {
+  position: absolute;
+  inset: 8px;
+  border: 1.5px double #a67420;
+  pointer-events: none;
+}
+.vs-modal-body {
+  position: relative;
+  max-height: calc(100vh - 110px);
+  overflow-y: auto;
+  animation: vsInk 0.5s ease-out 0.3s both;
 }

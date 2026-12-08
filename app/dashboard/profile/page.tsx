@@ -51,7 +51,7 @@ export default function ProfilePage() {
     e.preventDefault();
     try {
       await updateProfile.mutateAsync({ name: newName });
-      toast.success("Profile updated successfully!");
+      toast.success("प्रोफ़ाइल अपडेट हो गई!");
       setIsEditDialogOpen(false);
     } catch (error) {
       toast.error("Failed to update profile. Please try again.");
@@ -63,7 +63,7 @@ export default function ProfilePage() {
     if (user?.my_referral_code) {
       navigator.clipboard.writeText(user.my_referral_code);
       setCopied(true);
-      toast.success("Referral code copied to clipboard!");
+      toast.success("रेफ़रल कोड कॉपी हो गया!");
       setTimeout(() => setCopied(false), 2000);
     }
   };
@@ -77,8 +77,8 @@ export default function ProfilePage() {
     : "??";
 
   const formatDate = (dateString?: string) => {
-    if (!dateString) return "N/A";
-    return new Date(dateString).toLocaleDateString("en-IN", {
+    if (!dateString) return "—";
+    return new Date(dateString).toLocaleDateString("hi-IN", {
       day: "numeric",
       month: "long",
       year: "numeric",
@@ -91,53 +91,53 @@ export default function ProfilePage() {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white rounded-2xl md:rounded-[2rem] p-5 md:p-8 border border-orange-100 shadow-sm flex flex-col md:flex-row items-center gap-5 md:gap-8 relative overflow-hidden"
+        className="bg-parchment-light rounded-lg md:rounded-md p-5 md:p-8 border border-gold-dark/35 shadow-sm flex flex-col md:flex-row items-center gap-5 md:gap-8 relative overflow-hidden"
       >
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full -mr-32 -mt-32 opacity-50 pointer-events-none" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-parchment-deep/60 rounded-full -mr-32 -mt-32 opacity-50 pointer-events-none" />
 
         <div className="relative">
-          <Avatar className="h-24 w-24 md:h-32 md:w-32 border-4 border-white shadow-xl ring-4 ring-orange-50">
-            <AvatarFallback className="bg-gradient-to-br from-orange-500 to-amber-600 text-white text-4xl font-bold">
+          <Avatar className="h-24 w-24 md:h-32 md:w-32 border-4 border-parchment-light shadow-xl ring-4 ring-gold/40">
+            <AvatarFallback className="bg-gradient-to-br from-maroon to-maroon-deep text-white text-4xl font-bold">
               {userInitials}
             </AvatarFallback>
           </Avatar>
-          <div className="absolute bottom-1 right-1 bg-green-500 w-6 h-6 rounded-full border-4 border-white shadow-sm" />
+          <div className="absolute bottom-1 right-1 bg-green-500 w-6 h-6 rounded-full border-4 border-parchment-light shadow-sm" />
         </div>
 
         <div className="flex-1 text-center md:text-left space-y-2">
           <div className="flex flex-col md:flex-row md:items-center gap-2 md:gap-4">
-            <h1 className="text-2xl md:text-3xl font-serif font-bold text-gray-900">
+            <h1 className="text-2xl md:text-3xl font-display text-ink">
               {user?.name}
             </h1>
-            <span className="inline-flex items-center px-3 py-1 bg-orange-100 text-[#c2410c] text-xs font-bold rounded-full uppercase tracking-wider">
-              {user?.payment === 1 ? "Premium Member" : "Standard Account"}
+            <span className="inline-flex items-center px-3 py-1 bg-parchment-deep/60 text-[#7a1220] text-xs font-bold rounded-full uppercase tracking-wider">
+              {user?.payment === 1 ? "प्रीमियम सदस्य" : "सामान्य खाता"}
             </span>
           </div>
           <div className="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-2">
-            <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-slate-50 px-3 py-1.5 rounded-xl border border-slate-100">
+            <div className="flex items-center gap-1.5 text-xs text-[#6B4A2E] font-medium bg-parchment px-3 py-1.5 rounded-xl border border-gold-dark/35">
               <Calendar className="w-3.5 h-3.5" />
-              Joined {formatDate(user?.created_at)}
+              जुड़े: {formatDate(user?.created_at)}
             </div>
           </div>
         </div>
 
         <Button
           variant="outline"
-          className="rounded-2xl border-orange-200 text-[#c2410c] hover:bg-orange-50 px-6 font-bold"
+          className="rounded-lg border-gold-dark/35 text-[#7a1220] hover:bg-parchment-deep/60 px-6 font-bold"
           onClick={() => setIsEditDialogOpen(true)}
         >
-          Edit Profile
+          प्रोफ़ाइल संपादित कीजिए
         </Button>
       </motion.div>
 
-      {/* Edit Profile Dialog */}
+      {/* प्रोफ़ाइल संपादित कीजिए Dialog */}
       <Dialog open={isEditDialogOpen} onOpenChange={setIsEditDialogOpen}>
-        <DialogContent className="rounded-3xl border-orange-100 sm:max-w-[425px]">
+        <DialogContent className="rounded-xl border-gold-dark/35 sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="text-xl font-serif font-bold text-gray-900">
-              Edit Profile
+            <DialogTitle className="text-xl font-display text-ink">
+              प्रोफ़ाइल संपादित कीजिए
             </DialogTitle>
-            <DialogDescription className="text-slate-500">
+            <DialogDescription className="text-[#6B4A2E]">
               Update your basic information here. Click save when you&apos;re
               done.
             </DialogDescription>
@@ -146,25 +146,25 @@ export default function ProfilePage() {
             <div className="space-y-2">
               <Label
                 htmlFor="name"
-                className="text-xs font-bold uppercase tracking-widest text-slate-400"
+                className="text-xs font-bold uppercase tracking-widest text-[#8A6E4A]"
               >
-                Full Name
+                पूरा नाम
               </Label>
               <Input
                 id="name"
                 value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                placeholder="Enter your name"
-                className="rounded-xl border-orange-100 focus:ring-orange-500 bg-orange-50/30 h-12 text-gray-800 font-medium"
+                placeholder="अपना नाम लिखिए"
+                className="rounded-xl border-gold-dark/35 focus:ring-gold bg-parchment-deep/60 h-12 text-ink font-medium"
               />
             </div>
             <DialogFooter className="pt-4">
               <Button
                 type="submit"
-                className="w-full rounded-xl bg-gradient-to-r from-[#c2410c] to-[#ea580c] hover:opacity-90 shadow-lg shadow-orange-100 h-12 font-bold"
+                className="w-full rounded-xl bg-gradient-to-r from-[#7a1220] to-[#7a1220] hover:opacity-90 shadow-lg shadow-black/10 h-12 font-bold"
                 disabled={updateProfile.isPending}
               >
-                {updateProfile.isPending ? "Saving Changes..." : "Save Changes"}
+                {updateProfile.isPending ? "सहेजा जा रहा है…" : "बदलाव सहेजिए"}
               </Button>
             </DialogFooter>
           </form>
@@ -179,35 +179,35 @@ export default function ProfilePage() {
           transition={{ delay: 0.1 }}
           className="md:col-span-3"
         >
-          <Card className="rounded-[2rem] border-orange-100 h-full overflow-hidden">
-            <CardHeader className="bg-gradient-to-r from-slate-900 to-slate-800 text-white p-5 md:p-8">
+          <Card className="rounded-md border-gold-dark/35 h-full overflow-hidden">
+            <CardHeader className="bg-gradient-to-r from-maroon-deep to-maroon text-white p-5 md:p-8">
               <div className="flex justify-between items-start">
                 <div>
-                  <CardTitle className="text-2xl font-serif italic mb-1">
-                    Family Invitations
+                  <CardTitle className="text-2xl font-display mb-1">
+                    पारिवारिक आमंत्रण
                   </CardTitle>
-                  <CardDescription className="text-slate-400 capitalize">
-                    Grow your family tree registry
+                  <CardDescription className="text-[#8A6E4A] capitalize">
+                    अपने वंश-वृक्ष का विस्तार कीजिए
                   </CardDescription>
                 </div>
-                <div className="p-3 bg-white/10 rounded-2xl">
-                  <Share2 className="w-6 h-6 text-orange-400" />
+                <div className="p-3 bg-parchment-light/10 rounded-lg">
+                  <Share2 className="w-6 h-6 text-gold-light" />
                 </div>
               </div>
             </CardHeader>
             <CardContent className="p-5 md:p-8 space-y-6">
               <div className="flex flex-col sm:flex-row gap-6">
-                <div className="flex-1 p-6 bg-orange-50 rounded-2xl border border-orange-100/50 space-y-3">
-                  <span className="text-[10px] font-bold text-[#c2410c] uppercase tracking-widest">
-                    Your Referral Code
+                <div className="flex-1 p-6 bg-parchment-deep/60 rounded-lg border border-gold-dark/35 space-y-3">
+                  <span className="text-[10px] font-bold text-[#7a1220] uppercase tracking-widest">
+                    आपका रेफ़रल कोड
                   </span>
                   <div className="flex items-center justify-between gap-4">
-                    <code className="text-2xl font-mono font-black text-gray-800 tracking-tighter">
+                    <code className="text-2xl font-mono font-bold text-ink tracking-tighter">
                       {user?.my_referral_code || "-------"}
                     </code>
                     <button
                       onClick={copyReferralCode}
-                      className="p-2.5 bg-white rounded-xl shadow-sm border border-orange-100 hover:scale-110 active:scale-95 transition-all text-[#c2410c]"
+                      className="p-2.5 bg-parchment-light rounded-xl shadow-sm border border-gold-dark/35 hover:scale-110 active:scale-95 transition-all text-[#7a1220]"
                     >
                       {copied ? (
                         <CheckCircle className="w-5 h-5 text-green-600" />
@@ -223,43 +223,43 @@ export default function ProfilePage() {
         </motion.div>
       </div>
 
-      {/* Account Details Section */}
+      {/* खाते का विवरण Section */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.3 }}
       >
-        <Card className="rounded-[2rem] border-orange-100 overflow-hidden">
+        <Card className="rounded-md border-gold-dark/35 overflow-hidden">
           <CardHeader className="p-5 md:p-8 pb-0">
-            <CardTitle className="text-xl font-serif font-bold text-gray-800">
-              Account Details
+            <CardTitle className="text-xl font-display text-ink">
+              खाते का विवरण
             </CardTitle>
           </CardHeader>
           <CardContent className="p-5 md:p-8">
             <div className="grid sm:grid-cols-3 gap-4 md:gap-8">
               <div className="space-y-1">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8A6E4A]">
                   User ID
                 </p>
-                <p className="text-sm font-bold text-slate-700 font-mono">
+                <p className="text-sm font-bold text-[#6B4A2E] font-mono">
                   #{user?.id}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Mobile Number
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8A6E4A]">
+                  मोबाइल नंबर
                 </p>
-                <p className="text-sm font-bold text-slate-700 flex items-center gap-2">
+                <p className="text-sm font-bold text-[#6B4A2E] flex items-center gap-2">
                   <Phone className="w-3.5 h-3.5 opacity-40" /> +91{" "}
                   {user?.mobile_number}
                 </p>
               </div>
               <div className="space-y-1">
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  Payment Status
+                <p className="text-[10px] font-bold uppercase tracking-widest text-[#8A6E4A]">
+                  भुगतान की स्थिति
                 </p>
                 <p
-                  className={`text-sm font-bold flex items-center gap-2 ${user?.payment === 1 ? "text-green-600" : "text-amber-600"}`}
+                  className={`text-sm font-bold flex items-center gap-2 ${user?.payment === 1 ? "text-green-600" : "text-maroon"}`}
                 >
                   <ShieldCheck className="w-3.5 h-3.5" />
                   {user?.payment === 1 ? "Paid / Premium" : "Pending / Free"}

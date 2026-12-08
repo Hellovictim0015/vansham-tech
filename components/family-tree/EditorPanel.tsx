@@ -27,11 +27,11 @@ export function EditorPanel() {
 
   if (!member) {
     return (
-      <Card className="h-full border-0 shadow-none bg-transparent flex flex-col items-center justify-center p-8 text-center bg-slate-50/50">
-        <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center shadow-lg mb-4">
-          <User className="text-slate-300 w-8 h-8" />
+      <Card className="h-full border-0 shadow-none bg-transparent flex flex-col items-center justify-center p-8 text-center bg-parchment">
+        <div className="w-16 h-16 bg-parchment-light rounded-full flex items-center justify-center shadow-lg mb-4">
+          <User className="text-[#8A6E4A] w-8 h-8" />
         </div>
-        <CardTitle className="text-slate-600">No Member Selected</CardTitle>
+        <CardTitle className="text-[#6B4A2E]">No Member Selected</CardTitle>
         <CardDescription>
           Click any person on the tree to view details or add relatives.
         </CardDescription>
@@ -72,19 +72,19 @@ function EditorForm({
   };
 
   return (
-    <div className="h-screen md:h-full flex flex-col bg-white border-l shadow-2xl overflow-hidden animate-in slide-in-from-right duration-300">
-      <div className="p-6 bg-slate-900 text-white flex justify-between items-center">
+    <div className="h-screen md:h-full flex flex-col bg-parchment-light border-l shadow-2xl overflow-hidden animate-in slide-in-from-right duration-300">
+      <div className="p-6 bg-maroon-deep text-white flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-black uppercase tracking-tighter">
+          <h2 className="text-xl font-bold uppercase tracking-tighter">
             Member Editor
           </h2>
-          <p className="text-xs text-slate-400">Editing: {member.name}</p>
+          <p className="text-xs text-[#8A6E4A]">Editing: {member.name}</p>
         </div>
         <Button
           variant="ghost"
           size="icon"
           onClick={() => selectMember(null)}
-          className="text-slate-400 hover:text-white"
+          className="text-[#8A6E4A] hover:text-white"
         >
           <X className="h-5 w-5" />
         </Button>
@@ -93,7 +93,7 @@ function EditorForm({
       <div className="flex-1 overflow-y-auto p-6 space-y-8 scrollbar-hide">
         {/* Basic Info */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-[#c2410c]">
+          <div className="flex items-center gap-2 text-[#7a1220]">
             <User className="h-4 w-4" />
             <h3 className="text-xs font-bold uppercase tracking-widest">
               General Information
@@ -101,18 +101,18 @@ function EditorForm({
           </div>
           <div className="grid gap-4">
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Full Name
               </Label>
               <Input
                 value={formData.name || ""}
                 onChange={(e) => handleUpdate({ name: e.target.value })}
-                className="font-bold border-slate-200 focus:ring-orange-500"
+                className="font-bold border-gold-dark/35 focus:ring-gold"
               />
             </div>
 
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Gender
               </Label>
               <RadioGroup
@@ -143,7 +143,7 @@ function EditorForm({
 
         {/* Indian Context */}
         <section className="space-y-4">
-          <div className="flex items-center gap-2 text-orange-600">
+          <div className="flex items-center gap-2 text-maroon">
             <Hash className="h-4 w-4" />
             <h3 className="text-xs font-bold uppercase tracking-widest">
               Heritage & Roots
@@ -151,25 +151,25 @@ function EditorForm({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase flex items-center gap-1">
                 <Hash className="h-3 w-3" /> Gotra
               </Label>
               <Input
                 value={member.metadata?.gotra || ""}
                 onChange={(e) => handleAddField("gotra", e.target.value)}
                 placeholder="Ex: Kashyap"
-                className="text-xs border-slate-200"
+                className="text-xs border-gold-dark/35"
               />
             </div>
             <div className="space-y-2">
-              <Label className="text-[11px] font-bold text-slate-500 uppercase flex items-center gap-1">
+              <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase flex items-center gap-1">
                 <MapPin className="h-3 w-3" /> Native Place
               </Label>
               <Input
                 value={member.metadata?.nativePlace || ""}
                 onChange={(e) => handleAddField("nativePlace", e.target.value)}
                 placeholder="Ex: Varanasi"
-                className="text-xs border-slate-200"
+                className="text-xs border-gold-dark/35"
               />
             </div>
           </div>
@@ -188,7 +188,7 @@ function EditorForm({
           <div className="grid grid-cols-2 gap-3">
             <Button
               variant="outline"
-              className="justify-start gap-2 h-12 text-xs font-bold hover:border-rose-200 hover:bg-rose-50 border-slate-200"
+              className="justify-start gap-2 h-12 text-xs font-bold hover:border-rose-200 hover:bg-rose-50 border-gold-dark/35"
               onClick={() =>
                 addMember(
                   {
@@ -205,7 +205,7 @@ function EditorForm({
             </Button>
             <Button
               variant="outline"
-              className="justify-start gap-2 h-12 text-xs font-bold hover:border-sky-200 hover:bg-sky-50 border-slate-200"
+              className="justify-start gap-2 h-12 text-xs font-bold hover:border-sky-200 hover:bg-sky-50 border-gold-dark/35"
               onClick={() =>
                 addMember(
                   { name: "New Child", gender: "male", id: "" },
@@ -218,7 +218,7 @@ function EditorForm({
             </Button>
             <Button
               variant="outline"
-              className="justify-start gap-2 h-12 text-xs font-bold hover:border-amber-200 hover:bg-amber-50 border-slate-200"
+              className="justify-start gap-2 h-12 text-xs font-bold hover:border-gold-dark/35 hover:bg-parchment-deep/60 border-gold-dark/35"
               onClick={() =>
                 addMember(
                   { name: "New Parent", gender: "male", id: "" },
@@ -227,11 +227,11 @@ function EditorForm({
                 )
               }
             >
-              <ArrowUp className="h-4 w-4 text-amber-500" /> Add Father
+              <ArrowUp className="h-4 w-4 text-maroon" /> Add Father
             </Button>
             <Button
               variant="outline"
-              className="justify-start gap-2 h-12 text-xs font-bold hover:border-amber-200 hover:bg-amber-50 border-slate-200"
+              className="justify-start gap-2 h-12 text-xs font-bold hover:border-gold-dark/35 hover:bg-parchment-deep/60 border-gold-dark/35"
               onClick={() =>
                 addMember(
                   { name: "New Parent", gender: "female", id: "" },
@@ -240,7 +240,7 @@ function EditorForm({
                 )
               }
             >
-              <ArrowUp className="h-4 w-4 text-amber-500" /> Add Mother
+              <ArrowUp className="h-4 w-4 text-maroon" /> Add Mother
             </Button>
           </div>
         </section>
@@ -251,7 +251,7 @@ function EditorForm({
         <section className="pt-4">
           <Button
             variant="ghost"
-            className="w-full justify-start gap-2 text-slate-400 hover:text-red-600 hover:bg-red-50 text-xs transition-colors"
+            className="w-full justify-start gap-2 text-[#8A6E4A] hover:text-red-600 hover:bg-red-50 text-xs transition-colors"
             onClick={() => {
               if (
                 window.confirm("Are you sure you want to delete this member?")
@@ -265,9 +265,9 @@ function EditorForm({
         </section>
       </div>
 
-      <div className="p-6 bg-slate-50 border-t">
+      <div className="p-6 bg-parchment border-t">
         <Button
-          className="w-full bg-slate-900 hover:bg-black font-bold h-12 shadow-inner"
+          className="w-full bg-maroon-deep hover:bg-black font-bold h-12 shadow-inner"
           onClick={() => selectMember(null)}
         >
           Save & Finish Editing

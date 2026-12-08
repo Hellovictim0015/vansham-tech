@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useT } from "@/providers/I18nProvider";
 import {
   ReactFlow,
   Controls,
@@ -8,43 +9,64 @@ import {
   MiniMap,
   ReactFlowProvider,
   NodeTypes,
+  EdgeTypes,
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useFamilyTreeV2Store } from "@/hooks/useFamilyTreeV2Store";
 import { useTrees, useTreeMembers } from "@/hooks/api/useFamilyTree";
 import FamilyNodeV2 from "@/components/family-tree-v2/FamilyNodeV2";
+import BeamEdge from "@/components/family-tree-v2/BeamEdge";
+import { TreeView } from "@/components/family-tree-v2/TreeView";
+import { AddNewMemberModal } from "@/components/family-tree-v2/AddNewMemberModal";
 import { EditorPanelV2 } from "@/components/family-tree-v2/EditorPanelV2";
 import { CreateTreeDialog } from "@/components/family-tree-v2/CreateTreeDialog";
-import { Button } from "@/components/ui/button";
 import {
   RefreshCw,
   TreeDeciduous,
-  ShieldCheck,
-  HelpCircle,
+  Network,
   Plus,
   Loader2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion } from "motion/react";
 
-const nodeTypes: NodeTypes = {
-  familyNodeV2: FamilyNodeV2,
-};
+const nodeTypes: NodeTypes = { familyNodeV2: FamilyNodeV2 };
+const edgeTypes: EdgeTypes = { beam: BeamEdge };
+
+const EmptyState = ({
+  icon,
+  title,
+  text,
+  cta,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  text: React.ReactNode;
+  cta: string;
+  onClick: () => void;
+}) => (
+  <div className="flex min-h-[calc(100vh-56px)] w-full items-center justify-center p-4 md:p-8">
+    <div className="vs-panel vs-rise w-full max-w-md space-y-5 p-8 text-center">
+      <div className="pointer-events-none absolute inset-2 border-2 border-double border-gold-dark" />
+      <div className="relative mx-auto flex size-20 items-center justify-center rounded-full border-4 border-double border-gold bg-maroon text-gold-light">
+        {icon}
+      </div>
+      <h1 className="relative font-display text-3xl text-maroon">{title}</h1>
+      <p className="relative text-[#3A2214]">{text}</p>
+      <button onClick={onClick} className="vs-btn relative">
+        <Plus className="size-5" />
+        {cta}
+      </button>
+    </div>
+  </div>
+);
 
 const FamilyTreeContent = () => {
-  const {
-    nodes,
-    edges,
-    onNodesChange,
-    onEdgesChange,
-    onConnect,
-    selectedMemberId,
-    selectMember,
-    setTreeData,
-  } = useFamilyTreeV2Store();
+  const t = useT();
+  const { nodes, edges, onNodesChange, onEdgesChange, onConnect, selectedMemberId, selectMember, setTreeData } =
+    useFamilyTreeV2Store();
 
   const { data: treesData, isLoading: treesLoading } = useTrees();
-
   const {
     data: treeData,
     isLoading: membersLoading,
@@ -53,222 +75,186 @@ const FamilyTreeContent = () => {
 
   const [showDialog, setShowDialog] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "root">("create");
+  const [view, setView] = useState<"chart" | "tree">("chart");
+  const [showAdd, setShowAdd] = useState(false);
 
   const hasTrees = !!treesData?.data && treesData.data.length > 0;
   const hasMembers = !!treeData?.members && treeData.members.length > 0;
 
-  // Sync API data → Zustand store → ReactFlow
   useEffect(() => {
-    if (treeData?.members) {
-      setTreeData(treeData.members, treeData.spouses || []);
-    }
+    if (treeData?.members) setTreeData(treeData.members, treeData.spouses || []);
   }, [treeData, setTreeData]);
 
   const isLoading = treesLoading || membersLoading;
   const isEditorOpen = !!selectedMemberId;
 
-  // No tree exists — show creation prompt
   if (!treesLoading && !hasTrees) {
     return (
-      <div className="flex h-[calc(100vh-56px)] md:h-[calc(100vh-64px)] w-full items-center justify-center bg-slate-50 p-4 md:p-8">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md w-full text-center space-y-6"
-        >
-          <div className="w-20 h-20 mx-auto bg-gradient-to-br from-orange-500 to-amber-500 rounded-3xl flex items-center justify-center shadow-2xl shadow-orange-200">
-            <TreeDeciduous className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-            Start Your Family Tree
-          </h1>
-          <p className="text-slate-500">
-            Create your first heritage tree and begin mapping your family
-            legacy. It only takes a moment.
-          </p>
-          <Button
-            onClick={() => {
-              setDialogMode("create");
-              setShowDialog(true);
-            }}
-            className="bg-gradient-to-r from-orange-600 to-amber-600 hover:from-orange-700 hover:to-amber-700 text-white font-bold h-14 px-8 rounded-2xl shadow-xl shadow-orange-200 text-base"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            Create Family Tree
-          </Button>
-
-          <CreateTreeDialog
-            isOpen={showDialog}
-            onClose={() => setShowDialog(false)}
-            hasTree={false}
-          />
-        </motion.div>
-      </div>
+      <>
+        <EmptyState
+          icon={<TreeDeciduous className="size-10" />}
+          title="अपना वंश-वृक्ष आरंभ कीजिए"
+          text="अपना पहला वंश-वृक्ष बनाइए और परिवार की विरासत को सहेजना शुरू कीजिए। बस एक पल लगेगा।"
+          cta="वंश-वृक्ष बनाइए"
+          onClick={() => {
+            setDialogMode("create");
+            setShowDialog(true);
+          }}
+        />
+        <CreateTreeDialog isOpen={showDialog} onClose={() => setShowDialog(false)} hasTree={false} />
+      </>
     );
   }
 
-  // Tree exists but no members — prompt for root
   if (!membersLoading && hasTrees && !hasMembers) {
     return (
-      <div className="flex h-[calc(100vh-56px)] md:h-[calc(100vh-64px)] w-full items-center justify-center bg-slate-50 p-4 md:p-8">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="max-w-md w-full text-center space-y-6"
-        >
-          <div className="w-20 h-20 mx-auto bg-gradient-to-br from-sky-500 to-indigo-500 rounded-3xl flex items-center justify-center shadow-2xl shadow-sky-200">
-            <Plus className="w-10 h-10 text-white" />
-          </div>
-          <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">
-            Add Your First Ancestor
-          </h1>
-          <p className="text-slate-500">
-            Your tree{" "}
-            <span className="font-bold">
-              &quot;{treesData?.data[0]?.tree_name}&quot;
-            </span>{" "}
-            is ready. Add the root ancestor to begin building your lineage.
-          </p>
-          <Button
-            onClick={() => {
-              setDialogMode("root");
-              setShowDialog(true);
-            }}
-            className="bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold h-14 px-8 rounded-2xl shadow-xl shadow-sky-200 text-base"
-          >
-            <Plus className="w-5 h-5 mr-2" />
-            Add Root Member
-          </Button>
-
-          <CreateTreeDialog
-            isOpen={showDialog}
-            onClose={() => setShowDialog(false)}
-            hasTree={true}
-          />
-        </motion.div>
-      </div>
+      <>
+        <EmptyState
+          icon={<Plus className="size-10" />}
+          title="पहले पूर्वज को जोड़िए"
+          text={
+            <>
+              आपका वृक्ष <b>&quot;{treesData?.data[0]?.tree_name}&quot;</b> तैयार है। वंश आगे बढ़ाने के लिए मूल पूर्वज को जोड़िए।
+            </>
+          }
+          cta="मूल सदस्य जोड़िए"
+          onClick={() => {
+            setDialogMode("root");
+            setShowDialog(true);
+          }}
+        />
+        <CreateTreeDialog isOpen={showDialog} onClose={() => setShowDialog(false)} hasTree={true} />
+      </>
     );
   }
 
+  const segBtn = (on: boolean) =>
+    cn(
+      "flex min-h-[42px] items-center gap-2 rounded-full px-4 text-[15px] font-bold transition-colors",
+      on ? "bg-maroon text-[#FBEFD0]" : "text-maroon-deep hover:bg-maroon/10",
+    );
+
   return (
-    <div className="flex flex-col md:flex-row h-[calc(100vh-56px)] md:h-[calc(100vh-64px)] w-full bg-slate-50 overflow-hidden font-sans">
-      {/* Main Canvas Area */}
+    <div className="flex h-[calc(100vh-56px)] w-full flex-col overflow-hidden md:flex-row">
       <div
         className={cn(
-          "relative transition-all duration-500 w-full h-full min-h-[400px]",
-          isEditorOpen ? "md:w-[70%]" : "w-full",
+          "relative h-full min-h-[400px] w-full transition-all duration-500",
+          isEditorOpen ? "md:w-[68%]" : "w-full",
         )}
       >
-        {/* Header Bar */}
-        <div className="absolute top-3 left-3 right-3 md:top-6 md:left-6 md:right-6 z-10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pointer-events-none">
-          <div className="flex gap-3 pointer-events-auto">
-            <div className="bg-slate-900 text-white p-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-slate-700">
-              <div className="w-8 h-8 bg-orange-500 rounded-xl flex items-center justify-center">
-                <TreeDeciduous className="w-5 h-5 text-white" />
+        {/* header bar */}
+        <div className="pointer-events-none absolute left-3 right-3 top-3 z-10 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-center md:left-6 md:right-6 md:top-5">
+          <div className="pointer-events-auto flex gap-3">
+            <div className="flex items-center gap-3 rounded-md border-2 border-gold bg-maroon-deep p-3 text-parchment-light shadow-xl">
+              <div className="flex size-9 items-center justify-center rounded-full border border-gold bg-maroon">
+                <TreeDeciduous className="size-5 text-gold-light" />
               </div>
               <div>
-                <h1 className="font-black text-sm tracking-tighter uppercase leading-none">
-                  Family Tree
-                </h1>
-                <p className="text-[10px] text-slate-400 font-bold mt-1 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-emerald-500" />
-                  API-Backed • {treesData?.data[0]?.tree_name}
-                </p>
+                <h1 className="font-display text-lg leading-none text-gold-light">{t("nav.tree")}</h1>
+                <p className="mt-1 text-[11px] text-[#E9D3A0]">{treesData?.data[0]?.tree_name}</p>
               </div>
             </div>
-
-            <Button
-              variant="outline"
-              size="icon"
+            <button
               onClick={() => refetchMembers()}
-              className="bg-white/80 backdrop-blur-md shadow-lg border-white h-12 w-12 rounded-2xl hover:bg-white"
+              aria-label="ताज़ा कीजिए"
+              className="flex size-12 items-center justify-center rounded-md border-2 border-gold-dark bg-parchment-light/90 text-maroon shadow-lg backdrop-blur-md transition hover:bg-parchment-light"
             >
-              {isLoading ? (
-                <Loader2 className="h-5 w-5 text-slate-600 animate-spin" />
-              ) : (
-                <RefreshCw className="h-5 w-5 text-slate-600" />
-              )}
-            </Button>
+              {isLoading ? <Loader2 className="size-5 animate-spin" /> : <RefreshCw className="size-5" />}
+            </button>
           </div>
 
-          <div className="pointer-events-auto bg-white/80 backdrop-blur-md px-3 py-1.5 md:px-4 md:py-2 rounded-2xl shadow-lg border border-white flex items-center gap-2 md:gap-4">
-            <div className="flex flex-col items-end">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                Members
-              </span>
-              <span className="text-sm font-bold text-slate-900">
-                {treeData?.members?.length || 0}
-              </span>
-            </div>
-            <div className="w-px h-6 bg-slate-200" />
-            <div className="flex flex-col items-end">
-              <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">
-                Relations
-              </span>
-              <span className="text-sm font-bold text-slate-900">
-                {treeData?.spouses?.length
-                  ? Math.floor(treeData.spouses.length / 2)
-                  : 0}
-              </span>
-            </div>
-            <div className="w-px h-6 bg-slate-200" />
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-slate-400 hover:text-slate-900"
+          <div className="pointer-events-auto flex flex-wrap items-center gap-3">
+            {/* chart ⇄ tree switch */}
+            <div
+              role="group"
+              aria-label="दृश्य बदलिए"
+              className="flex items-center rounded-full border-2 border-gold-dark bg-parchment-light/95 p-1 shadow-lg backdrop-blur-md"
             >
-              <HelpCircle className="w-5 h-5" />
-            </Button>
+              <button className={segBtn(view === "chart")} aria-pressed={view === "chart"} onClick={() => setView("chart")}>
+                <Network className="size-[18px]" /> {t("tree.chart")}
+              </button>
+              <button className={segBtn(view === "tree")} aria-pressed={view === "tree"} onClick={() => setView("tree")}>
+                <TreeDeciduous className="size-[18px]" /> {t("tree.tree")}
+              </button>
+            </div>
+            <div className="flex items-center gap-4 rounded-md border-2 border-gold-dark bg-parchment-light/90 px-4 py-1.5 shadow-lg backdrop-blur-md">
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] font-bold tracking-widest text-[#8A5A1A]">सदस्य</span>
+                <span className="text-sm font-bold text-ink">{treeData?.members?.length || 0}</span>
+              </div>
+              <div className="h-6 w-px bg-gold-dark/40" />
+              <div className="flex flex-col items-end">
+                <span className="text-[10px] font-bold tracking-widest text-[#8A5A1A]">{t("tree.relations")}</span>
+                <span className="text-sm font-bold text-ink">
+                  {treeData?.spouses?.length ? Math.floor(treeData.spouses.length / 2) : 0}
+                </span>
+              </div>
+            </div>
           </div>
         </div>
 
-        <ReactFlow
-          nodes={nodes}
-          edges={edges}
-          onNodesChange={onNodesChange}
-          onEdgesChange={onEdgesChange}
-          onConnect={onConnect}
-          nodeTypes={nodeTypes}
-          onPaneClick={() => selectMember(null)}
-          fitView
-          nodesDraggable={false}
-          nodesConnectable={false}
-          minZoom={0.05}
-          maxZoom={2}
-          className="bg-slate-50"
-          defaultEdgeOptions={{
-            style: { strokeWidth: 3 },
-          }}
-        >
-          <Background color="#cbd5e1" gap={24} size={1} />
-          <Controls
-            position="bottom-left"
-            className="!bg-white !border-white !shadow-xl !rounded-xl overflow-hidden scale-110 ml-4 mb-4"
-          />
-          <MiniMap
-            position="bottom-right"
-            className="!bg-white !border-white !shadow-2xl !rounded-2xl !w-36 !h-24 md:!w-48 md:!h-32 mb-4 mr-4 hidden sm:block"
-            maskColor="rgba(241, 245, 249, 0.7)"
-            nodeColor={(node) =>
-              (node.data as any).gender?.toLowerCase() === "male"
-                ? "#0ea5e9"
-                : "#f43f5e"
-            }
-          />
-        </ReactFlow>
+        {view === "chart" ? (
+          <div className="vs-flow h-full w-full" style={{ ["--beam" as string]: "#FF8A1F" }}>
+            <ReactFlow
+              nodes={nodes}
+              edges={edges}
+              onNodesChange={onNodesChange}
+              onEdgesChange={onEdgesChange}
+              onConnect={onConnect}
+              nodeTypes={nodeTypes}
+              edgeTypes={edgeTypes}
+              onPaneClick={() => selectMember(null)}
+              fitView
+              nodesDraggable={false}
+              nodesConnectable={false}
+              minZoom={0.05}
+              maxZoom={2}
+              proOptions={{ hideAttribution: true }}
+              className="!bg-transparent"
+            >
+              <Background color="#B8862B" gap={28} size={1.2} />
+              <Controls
+                position="bottom-left"
+                className="!ml-4 !mb-4 !overflow-hidden !rounded-md !border-2 !border-gold-dark !bg-parchment-light !shadow-xl"
+              />
+              <MiniMap
+                position="bottom-right"
+                className="!mb-4 !mr-4 !hidden !h-24 !w-36 !rounded-md !border-2 !border-gold-dark !bg-parchment-light !shadow-2xl sm:!block md:!h-32 md:!w-48"
+                maskColor="rgba(244, 231, 198, 0.7)"
+                nodeColor={(node) => ((node.data as any).role === "ROOT" ? "#D4A843" : "#7A1220")}
+              />
+            </ReactFlow>
+          </div>
+        ) : (
+          <div className="h-full w-full overflow-y-auto px-3 pb-10 pt-24 md:px-6">
+            <TreeView
+              members={treeData?.members || []}
+              selectedId={selectedMemberId}
+              onSelect={(id) => selectMember(id)}
+              onAdd={() => setShowAdd(true)}
+            />
+          </div>
+        )}
       </div>
 
-      {/* Editor Sidebar — full-width overlay on mobile, side panel on desktop */}
       {isEditorOpen && (
         <div
           className={cn(
-            "transition-all duration-500 shadow-2xl z-20",
+            "z-20 shadow-2xl transition-all duration-500",
             "fixed inset-0 md:static md:inset-auto",
-            "w-full md:w-[30%]",
+            "w-full md:w-[32%]",
           )}
         >
           <EditorPanelV2 members={treeData?.members || []} />
         </div>
+      )}
+
+      {showAdd && (
+        <AddNewMemberModal
+          members={treeData?.members || []}
+          defaultMemberId={selectedMemberId}
+          onClose={() => setShowAdd(false)}
+        />
       )}
     </div>
   );

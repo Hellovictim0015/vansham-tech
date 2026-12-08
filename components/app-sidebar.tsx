@@ -1,198 +1,171 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  TreeDeciduous,
+  Home,
+  Network,
   Users,
-  User,
-  Image,
+  Image as ImageIcon,
   FileText,
   Dna,
   Gem,
   Shield,
   Settings,
   LogOut,
-  ChevronUp,
-  Network,
 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useMe, useLogout } from "@/hooks/api/useAuth";
+import { useT } from "@/providers/I18nProvider";
+import { ScrollRoller } from "@/components/vansham/FarmaanScroll";
 
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarGroup,
-  SidebarGroupLabel,
-  SidebarGroupContent,
-  useSidebar,
-} from "@/components/ui/sidebar";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
-const navItems = [
-  {
-    name: "Family Tree",
-    href: "/dashboard/family-tree",
-    icon: Network,
-  },
-  { name: "Members", href: "/dashboard/members", icon: Users },
-  { name: "Gallery", href: "/dashboard/gallery", icon: Image },
-  { name: "Document", href: "/dashboard/documents", icon: FileText },
-  { name: "DNA Discovery", href: "/dashboard/dna-discovery", icon: Dna },
-  { name: "Kul Ratna", href: "/dashboard/kul-ratna", icon: Gem },
-  { name: "Admin", href: "/dashboard/admin", icon: Shield },
+export const NAV_ITEMS = [
+  { name: "मुख पृष्ठ", key: "nav.home" as const, href: "/dashboard", icon: Home, exact: true },
+  { name: "वंश वृक्ष", key: "nav.tree" as const, href: "/dashboard/family-tree", icon: Network },
+  { name: "सदस्य", key: "nav.members" as const, href: "/dashboard/members", icon: Users },
+  { name: "चित्र दीर्घा", key: "nav.gallery" as const, href: "/dashboard/gallery", icon: ImageIcon },
+  { name: "दस्तावेज़", key: "nav.documents" as const, href: "/dashboard/documents", icon: FileText },
+  { name: "डीएनए खोज", key: "nav.dna" as const, href: "/dashboard/dna-discovery", icon: Dna },
+  { name: "कुल रत्न", key: "nav.kul" as const, href: "/dashboard/kul-ratna", icon: Gem },
+  { name: "प्रशासन", key: "nav.admin" as const, href: "/dashboard/admin", icon: Shield },
 ];
 
-export function AppSidebar() {
+function Logo() {
+  return (
+    <svg width="44" height="44" viewBox="0 0 46 46" aria-hidden="true">
+      <circle cx="23" cy="23" r="21" fill="#7A1220" stroke="#E9C46A" strokeWidth="2" />
+      <circle cx="23" cy="23" r="16.5" fill="none" stroke="#E9C46A" strokeWidth="1" strokeDasharray="2 2.5" />
+      <path d="M23 33V21M23 25c-4-1-7-4-7-8M23 22c4-1 7-4 7-8M23 29c-3 0-5-2-6-4M23 28c3 0 5-2 6-4" stroke="#E9C46A" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+      <circle cx="16" cy="16" r="2" fill="#E9C46A" />
+      <circle cx="30" cy="13" r="2" fill="#E9C46A" />
+      <circle cx="23" cy="12" r="2.2" fill="#E9C46A" />
+    </svg>
+  );
+}
+
+export function VansamLogo() {
+  return (
+    <Link href="/dashboard" className="flex items-center gap-3 px-1.5">
+      <Logo />
+      <div>
+        <div className="font-display text-[27px] leading-none text-maroon">वंशम</div>
+        <div className="font-accent italic text-sm tracking-[0.14em] text-[#8A5A1A] mt-[3px]">
+          REGISTRY
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+const Rule = () => (
+  <div
+    className="h-px"
+    style={{ background: "linear-gradient(90deg,transparent,#A67420,transparent)" }}
+  />
+);
+
+/** The navigation as a hanging farmaan scroll — as tall as its content, never stretched to the page bottom. */
+export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
-  const { state } = useSidebar();
-  const isCollapsed = state === "collapsed";
   const { data: user } = useMe();
   const logout = useLogout();
+  const t = useT();
 
-  const userInitials = user?.name
-    ? user.name
-        .split(" ")
-        .map((n) => n[0])
-        .join("")
-        .toUpperCase()
-    : "??";
+  const isActive = (href: string, exact?: boolean) =>
+    exact ? pathname === href : pathname.startsWith(href);
+
+  const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : "व";
+  const profileOn = pathname.startsWith("/dashboard/profile");
+  const settingsOn = pathname.startsWith("/dashboard/settings");
+
+  const itemCls = (on: boolean) =>
+    `vs-nav flex items-center gap-3.5 min-h-[46px] px-3.5 rounded-[10px] text-base border transition-colors ${
+      on
+        ? "text-[#FBEFD0] font-semibold border-gold shadow-[0_2px_6px_rgba(94,14,24,.35)]"
+        : "text-[#3A2214] font-medium border-transparent"
+    }`;
+  const onBg = { background: "linear-gradient(#8A1626,#6A0F1C)" };
 
   return (
-    <Sidebar
-      variant="sidebar"
-      collapsible="icon"
-      className="border-sidebar-border bg-sidebar"
-    >
-      <SidebarHeader className="p-0 pt-4 group-data-[collapsible=icon]:items-center">
-        <SidebarMenu className="group-data-[collapsible=icon]:items-center">
-          <SidebarMenuItem>
-            <div className="flex items-center">
-              <div className="flex bg-sidebar-primary text-sidebar-primary-foreground aspect-square size-8 shrink-0 items-center justify-center rounded-lg shadow-lg shadow-sidebar-primary/20 transition-transform group-hover/sidebar-header:scale-105 group-data-[collapsible=icon]:size-8">
-                <TreeDeciduous className="size-5" />
+    <div className="w-[332px] max-w-full px-[42px] pt-3.5 pb-5">
+      <ScrollRoller small />
+      <div
+        className="vs-paper mx-0.5 flex flex-col gap-5 px-3 pt-5 pb-[22px]"
+        style={{ borderColor: "#B8862B" }}
+      >
+        <VansamLogo />
+        <Rule />
+        <nav aria-label={t("nav.workspace")} className="flex flex-col gap-1">
+          <div className="px-3 pb-2 text-xs font-semibold tracking-[0.2em] text-[#8A5A1A]">
+            {t("nav.workspace")}
+          </div>
+          {NAV_ITEMS.map((n) => {
+            const on = isActive(n.href, n.exact);
+            return (
+              <Link
+                key={n.href}
+                data-tour={n.href}
+                href={n.href}
+                onClick={onNavigate}
+                className={itemCls(on)}
+                style={on ? onBg : undefined}
+                aria-current={on ? "page" : undefined}
+              >
+                <n.icon className="size-5 shrink-0" strokeWidth={1.8} />
+                {t(n.key)}
+              </Link>
+            );
+          })}
+        </nav>
+        <Rule />
+        <div className="flex flex-col gap-2">
+          <Link
+            data-tour="/dashboard/settings"
+            href="/dashboard/settings"
+            onClick={onNavigate}
+            className={itemCls(settingsOn)}
+            style={settingsOn ? onBg : undefined}
+          >
+            <Settings className="size-5 shrink-0" strokeWidth={1.8} />
+            {t("nav.settings")}
+          </Link>
+          <Link
+            data-tour="/dashboard/profile"
+            href="/dashboard/profile"
+            onClick={onNavigate}
+            className="flex items-center gap-3 rounded-xl border p-3 transition-colors"
+            style={
+              profileOn
+                ? { ...onBg, borderColor: "#D4A843", color: "#FBEFD0" }
+                : { background: "rgba(251,241,212,.55)", borderColor: "#B8862B" }
+            }
+          >
+            <div className="flex size-[42px] shrink-0 items-center justify-center rounded-full border-2 border-gold bg-maroon font-display text-lg text-[#F1D58A]">
+              {initial}
+            </div>
+            <div className="min-w-0">
+              <div className="truncate text-[15px] font-semibold">
+                {user?.name || "—"}
               </div>
-              <div className="flex flex-col items-start gap-0.5 ml-3 overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:opacity-0">
-                <span className="font-serif text-lg font-bold leading-none tracking-tight text-sidebar-foreground">
-                  VANSHAM
-                </span>
-                <span className="text-[10px] font-medium tracking-widest text-sidebar-foreground/50 uppercase">
-                  Registry
-                </span>
+              <div
+                className="text-xs tracking-[0.08em]"
+                style={{ color: profileOn ? "#E9D3A0" : "#8A5A1A" }}
+              >
+                {t("nav.profile")}
               </div>
             </div>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarHeader>
-
-      <SidebarContent>
-        <SidebarGroup className="group-data-[collapsible=icon]:p-0">
-          <SidebarGroupLabel className="text-sidebar-foreground/30 font-bold tracking-[0.2em] uppercase text-[10px] px-4 py-4 group-data-[collapsible=icon]:hidden">
-            Workspace
-          </SidebarGroupLabel>
-          <SidebarGroupContent>
-            <SidebarMenu className="px-2 space-y-1 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
-              {navItems.map((item) => (
-                <SidebarMenuItem key={item.name}>
-                  <SidebarMenuButton
-                    asChild
-                    isActive={pathname.startsWith(item.href)}
-                    tooltip={item.name}
-                    className="h-11 rounded-xl data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:shadow-sm hover:bg-sidebar-accent/50 transition-all duration-200"
-                  >
-                    <Link href={item.href}>
-                      <item.icon className="size-5 shrink-0" />
-                      <span className="font-semibold text-[13px] tracking-tight">
-                        {item.name}
-                      </span>
-                    </Link>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-
-      <SidebarFooter className="p-0 mb-4 group-data-[collapsible=icon]:items-center">
-        <SidebarMenu className="group-data-[collapsible=icon]:items-center">
-          <SidebarMenuItem className="group-data-[collapsible=icon]:w-full group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <SidebarMenuButton
-                  size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground rounded-xl h-14 group-data-[collapsible=icon]:h-10 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0"
-                >
-                  <Avatar className="h-10 w-10 group-data-[collapsible=icon]:h-8 group-data-[collapsible=icon]:w-8 shrink-0 border-2 border-sidebar-border shadow-sm transition-all rounded-lg group-data-[collapsible=icon]:rounded-lg">
-                    <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground font-bold text-xs uppercase rounded-lg">
-                      {userInitials}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="flex flex-col items-start gap-0.5 ml-3 overflow-hidden transition-all group-data-[collapsible=icon]:w-0 group-data-[collapsible=icon]:ml-0 group-data-[collapsible=icon]:opacity-0">
-                    <span className="text-[13px] font-bold truncate text-sidebar-foreground">
-                      {user?.name || "Loading..."}
-                    </span>
-                    <span className="text-[10px] font-medium text-sidebar-foreground/40 truncate uppercase tracking-widest">
-                      {user?.my_referral_code
-                        ? `Ref: ${user.my_referral_code}`
-                        : "Member"}
-                    </span>
-                  </div>
-                  <ChevronUp className="ml-auto h-4 w-4 text-sidebar-foreground/40 group-data-[collapsible=icon]:hidden" />
-                </SidebarMenuButton>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent
-                side="right"
-                align="end"
-                sideOffset={12}
-                className="w-56 rounded-2xl p-2 border-sidebar-border shadow-2xl bg-sidebar font-sans"
-              >
-                <DropdownMenuLabel className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">
-                  Account Management
-                </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-sidebar-border/50" />
-                <DropdownMenuItem
-                  asChild
-                  className="rounded-xl px-3 py-2 focus:bg-sidebar-accent focus:text-sidebar-accent-foreground cursor-pointer"
-                >
-                  <Link
-                    href="/dashboard/profile"
-                    className="flex items-center w-full"
-                  >
-                    <User className="w-4 h-4 mr-2 opacity-50" />
-                    <span className="text-[13px] font-medium">My Profile</span>
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem className="rounded-xl px-3 py-2 focus:bg-sidebar-accent focus:text-sidebar-accent-foreground cursor-pointer">
-                  <Settings className="w-4 h-4 mr-2 opacity-50" />
-                  <span className="text-[13px] font-medium">
-                    Global Settings
-                  </span>
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="rounded-xl px-3 py-2 text-destructive focus:bg-destructive/10 focus:text-destructive cursor-pointer"
-                  onClick={() => logout()}
-                >
-                  <LogOut className="w-4 h-4 mr-2 opacity-50" />
-                  <span className="text-[13px] font-medium">Log out</span>
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </SidebarMenuItem>
-        </SidebarMenu>
-      </SidebarFooter>
-    </Sidebar>
+          </Link>
+          <button
+            type="button"
+            onClick={() => logout()}
+            className="vs-nav flex min-h-[42px] items-center gap-3.5 rounded-[10px] px-3.5 text-[15px] font-medium text-[#8A2A1E] transition-colors"
+          >
+            <LogOut className="size-5 shrink-0" strokeWidth={1.8} />
+            {t("nav.logout")}
+          </button>
+        </div>
+      </div>
+      <ScrollRoller small />
+    </div>
   );
 }

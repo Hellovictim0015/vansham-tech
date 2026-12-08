@@ -1,18 +1,24 @@
 "use client";
 
-import React from "react";
-import { motion } from "motion/react";
-import {
-  SidebarProvider,
-  SidebarInset,
-  SidebarTrigger,
-} from "@/components/ui/sidebar";
-import { AppSidebar } from "@/components/app-sidebar";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { AppSidebar, VansamLogo } from "@/components/app-sidebar";
+import { SacredBg } from "@/components/vansham/SacredBg";
 import { useMe } from "@/hooks/api/useAuth";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+
+function Splash() {
+  return (
+    <div className="relative flex min-h-screen w-full items-center justify-center bg-background">
+      <SacredBg fixed cx="50%" cy="50%" size={620} />
+      <div className="relative z-10 flex flex-col items-center gap-4">
+        <div className="size-14 animate-spin rounded-full border-4 border-gold/30 border-t-maroon" />
+        <span className="font-display text-xl text-maroon">वंशम</span>
+      </div>
+    </div>
+  );
+}
 
 export default function DashboardLayout({
   children,
@@ -21,7 +27,9 @@ export default function DashboardLayout({
 }) {
   const { data: user, isLoading } = useMe();
   const router = useRouter();
-  const [isMounted, setIsMounted] = React.useState(false);
+  const pathname = usePathname();
+  const [isMounted, setIsMounted] = useState(false);
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -29,56 +37,65 @@ export default function DashboardLayout({
   }, []);
 
   useEffect(() => {
-    if (isMounted && !isLoading && !user) {
-      router.push("/");
-    }
+    if (isMounted && !isLoading && !user) router.push("/");
   }, [user, isLoading, router, isMounted]);
 
-  if (!isMounted || isLoading) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-orange-50">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="text-4xl"
-        >
-          🌳
-        </motion.div>
-      </div>
-    );
-  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOpen(false);
+  }, [pathname]);
+
+  if (!isMounted || isLoading) return <Splash />;
+
+  const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : "व";
 
   return (
-    <SidebarProvider>
-      <div className="flex min-h-screen w-full bg-background font-sans">
+    <div className="relative flex min-h-screen w-full bg-background">
+      <SacredBg fixed />
+
+      {/* desktop scroll sidebar — hangs from the top, only as tall as its content */}
+      <aside className="sticky top-0 z-20 hidden self-start lg:block">
         <AppSidebar />
-        <SidebarInset className="flex flex-col">
-          {/* Enhanced Top Navigation */}
-          <header className="sticky top-0 z-30 flex h-14 md:h-16 items-center justify-between border-b bg-background/80 backdrop-blur-md px-3 md:px-6">
-            <div className="flex items-center gap-2 md:gap-4">
-              <SidebarTrigger className="text-primary hover:bg-accent/50 rounded-xl" />
-              <div className="h-6 w-px bg-border hidden sm:block" />
-            </div>
+      </aside>
 
-            <div className="flex items-center gap-2 md:gap-3">
-              <Avatar className="h-8 w-8 md:h-9 md:w-9 border-2 border-border shadow-sm ring-offset-background transition-all hover:ring-2 hover:ring-accent/20 cursor-pointer">
-                <AvatarFallback className="bg-primary text-primary-foreground font-bold text-[10px] md:text-xs uppercase">
-                  {user?.name
-                    ? user.name
-                        .split(" ")
-                        .map((n) => n[0])
-                        .join("")
-                        .toUpperCase()
-                    : "???"}
-                </AvatarFallback>
-              </Avatar>
-            </div>
-          </header>
+      {/* mobile drawer */}
+      {open && (
+        <div className="fixed inset-0 z-50 lg:hidden">
+          <button
+            aria-label="बंद करें"
+            className="absolute inset-0 bg-[#1C090C]/70"
+            onClick={() => setOpen(false)}
+          />
+          <div className="vs-rise absolute left-0 top-0 max-h-full overflow-y-auto">
+            <AppSidebar onNavigate={() => setOpen(false)} />
+          </div>
+        </div>
+      )}
 
-          {/* Page Content */}
-          <main className="flex-1 transition-all duration-300">{children}</main>
-        </SidebarInset>
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-gold-dark/30 bg-parchment/85 px-3 backdrop-blur-md md:px-6 lg:justify-end">
+          <button
+            className="flex size-10 items-center justify-center rounded-lg border border-gold-dark/40 text-maroon lg:hidden"
+            onClick={() => setOpen((v) => !v)}
+            aria-label="मेनू"
+          >
+            {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          </button>
+          <div className="lg:hidden">
+            <VansamLogo />
+          </div>
+          <Link
+            href="/dashboard/profile"
+            className="flex size-9 items-center justify-center rounded-full border-2 border-gold bg-maroon font-display text-[#F1D58A] transition hover:scale-105"
+            aria-label="मेरी प्रोफ़ाइल"
+          >
+            {initial}
+          </Link>
+        </header>
+        <main key={pathname} className="vs-rise flex-1">
+          {children}
+        </main>
       </div>
-    </SidebarProvider>
+    </div>
   );
 }

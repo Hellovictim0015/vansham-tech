@@ -2,7 +2,18 @@
 
 import React, { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { User as UserIcon, Phone, Lock, EyeOff, ArrowLeft } from "lucide-react";
+import {
+  User as UserIcon,
+  Phone,
+  Lock,
+  EyeOff,
+  Eye,
+  ArrowLeft,
+  Users,
+  Image as ImageIcon,
+  ShieldCheck,
+  Dna,
+} from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { useLogin, useRegister, useSendOtp, useMe } from "@/hooks/api/useAuth";
 import { useCreateOrder, useVerifyPayment } from "@/hooks/api/usePayment";
@@ -10,119 +21,192 @@ import { User } from "@/types/auth";
 import Cookies from "js-cookie";
 import Script from "next/script";
 import { toast } from "sonner";
+import { SacredBg } from "@/components/vansham/SacredBg";
+import { FarmaanScroll } from "@/components/vansham/FarmaanScroll";
+import { TreeArt } from "@/components/vansham/TreeArt";
+import { LanguageSelect } from "@/components/vansham/LanguagePicker";
+import { useT } from "@/providers/I18nProvider";
 
-// Back Button Component - defined outside to prevent re-renders
-const BackButton = ({
-  onClick,
-  shouldAnimate = true,
-}: {
-  onClick: () => void;
-  shouldAnimate?: boolean;
-}) => (
-  <motion.button
-    initial={shouldAnimate ? { opacity: 0, x: -20 } : false}
-    animate={{ opacity: 1, x: 0 }}
-    transition={{ delay: 0.2, duration: 0.3 }}
-    onClick={onClick}
-    className="fixed top-20 sm:top-24 left-4 sm:left-8 z-50 flex items-center gap-2 bg-white/90 backdrop-blur-sm px-3 py-2 rounded-lg shadow-md text-[#78350f] hover:text-[#c2410c] hover:bg-white transition-all font-medium"
-  >
-    <ArrowLeft className="w-5 h-5" />
-    <span>Back</span>
-  </motion.button>
+/* ───────────────────────── shared bits ───────────────────────── */
+
+const screenVariants = {
+  initial: { opacity: 0, y: 24 },
+  animate: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.35, ease: [0.2, 0.7, 0.2, 1] as const },
+  },
+  exit: { opacity: 0, y: -16, transition: { duration: 0.18 } },
+};
+
+const Seal = ({ size = 44 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 46 46" aria-hidden="true">
+    <circle cx="23" cy="23" r="21" fill="#7A1220" stroke="#E9C46A" strokeWidth="2" />
+    <circle cx="23" cy="23" r="16.5" fill="none" stroke="#E9C46A" strokeWidth="1" strokeDasharray="2 2.5" />
+    <path d="M23 33V21M23 25c-4-1-7-4-7-8M23 22c4-1 7-4 7-8M23 29c-3 0-5-2-6-4M23 28c3 0 5-2 6-4" stroke="#E9C46A" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+    <circle cx="16" cy="16" r="2" fill="#E9C46A" />
+    <circle cx="30" cy="13" r="2" fill="#E9C46A" />
+    <circle cx="23" cy="12" r="2.2" fill="#E9C46A" />
+  </svg>
 );
 
-// Join Family Screen - defined outside to prevent re-renders on input
-const JoinFamilyScreen = ({
-  inviteCode,
-  setInviteCode,
-  onBack,
-  onJoin,
+const Brand = () => (
+  <div className="flex items-center justify-center gap-3">
+    <Seal />
+    <div>
+      <div className="font-display text-[28px] leading-none text-[#E9C46A]">वंशम</div>
+      <div className="font-accent italic text-sm tracking-[0.16em] text-[#D8BE8A]">REGISTRY</div>
+    </div>
+  </div>
+);
+
+const Divider = () => (
+  <svg width="220" height="16" viewBox="0 0 260 18" aria-hidden="true" className="mx-auto my-3 block">
+    <path d="M0 9h112M148 9h112" stroke="#A67420" strokeWidth="1.5" />
+    <path d="M130 2l7 7-7 7-7-7z" fill="#7A1220" stroke="#A67420" />
+  </svg>
+);
+
+const BackLink = ({ onClick }: { onClick: () => void }) => {
+  const t = useT();
+  return (
+  <button
+    type="button"
+    onClick={onClick}
+    className="mb-2 inline-flex items-center gap-2 text-[15px] font-semibold text-maroon transition hover:-translate-x-0.5 hover:text-maroon-deep"
+  >
+    <ArrowLeft className="size-4" /> {t("common.back")}
+  </button>
+  );
+};
+
+const Title = ({ children, sub }: { children: React.ReactNode; sub?: React.ReactNode }) => (
+  <div className="text-center">
+    <h2 className="font-display text-[26px] leading-snug text-maroon sm:text-3xl">{children}</h2>
+    {sub && <p className="mt-1 text-[15px] text-[#5A3D26]">{sub}</p>}
+    <Divider />
+  </div>
+);
+
+const Field = ({
+  icon,
+  right,
+  ...props
+}: React.InputHTMLAttributes<HTMLInputElement> & {
+  icon?: React.ReactNode;
+  right?: React.ReactNode;
+}) => (
+  <div className="relative">
+    <input {...props} className="vs-input pr-12" />
+    <div className="absolute right-4 top-1/2 -translate-y-1/2 text-maroon">
+      {right ?? icon}
+    </div>
+  </div>
+);
+
+const Screen = ({
+  id,
+  children,
+  maxWidth = 560,
 }: {
-  inviteCode: string;
-  setInviteCode: (value: string) => void;
-  onBack: () => void;
-  onJoin: () => void;
+  id: string;
+  children: React.ReactNode;
+  maxWidth?: number;
 }) => (
   <motion.div
-    key="joinFamily"
-    variants={pageVariants}
+    key={id}
+    variants={screenVariants}
     initial="initial"
     animate="animate"
     exit="exit"
-    className="w-full min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-20 sm:pt-24 pb-8 relative"
+    className="flex min-h-screen w-full flex-col items-center justify-center px-3 pb-10 pt-24"
   >
-    <BackButton onClick={onBack} />
-
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="text-center mb-6 sm:mb-8"
-    >
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold text-white leading-tight">
-        Preserve your family legacy
-      </h2>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15, duration: 0.4 }}
-      className="bg-white rounded-2xl shadow-2xl px-6 sm:px-10 py-8 sm:py-10 w-full max-w-lg mx-auto"
-    >
-      <h3 className="text-[#c2410c] text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8">
-        Join Existing Family
-      </h3>
-
-      <div className="mb-4">
-        <label className="text-[#c2410c] font-semibold text-base sm:text-lg block mb-2">
-          Enter Invite Code
-        </label>
-        <input
-          type="text"
-          value={inviteCode}
-          onChange={(e) => setInviteCode(e.target.value)}
-          className="w-full px-4 py-4 rounded-lg bg-[#f8e8e0] border-2 border-[#e8d4cc] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-700 text-base sm:text-lg"
-        />
-      </div>
-
-      <div className="text-gray-500 text-sm sm:text-base mb-6 sm:mb-8">
-        <p>This invite gives you view-only access</p>
-        <p>You cannot edit family data</p>
-      </div>
-
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={onJoin}
-        className="w-full py-3.5 sm:py-4 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-full shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110"
-      >
-        Join Family
-      </motion.button>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ delay: 0.3 }}
-      className="mt-6 sm:mt-8"
-    >
-      <p className="text-[#78350f] text-base sm:text-lg">
-        Don&apos;t have an invite?{" "}
-        <span className="text-[#c2410c] font-semibold underline cursor-pointer hover:text-[#b45309]">
-          Ask your family admin
-        </span>
-      </p>
-    </motion.div>
+    <FarmaanScroll maxWidth={maxWidth + 84} paperClassName="px-6 py-8 sm:px-10">
+      {children}
+    </FarmaanScroll>
   </motion.div>
 );
 
-// Registration Form - defined outside to prevent re-renders
+/* ───────────────────────── screens ───────────────────────── */
+
+const IntroScreen = ({
+  onStart,
+  onLogin,
+}: {
+  onStart: () => void;
+  onLogin: () => void;
+}) => {
+  const t = useT();
+  return (
+  <motion.div
+    key="intro"
+    variants={screenVariants}
+    initial="initial"
+    animate="animate"
+    exit="exit"
+    className="flex min-h-screen w-full flex-col items-center justify-center px-3 pb-10 pt-24"
+  >
+    <FarmaanScroll maxWidth={1060} paperClassName="px-6 pb-10 pt-8 sm:px-12">
+      <div className="grid items-center gap-8 md:grid-cols-[1.05fr_1fr]">
+        <div className="text-center md:text-left">
+          <LanguageSelect className="mx-auto mb-5 max-w-xs md:mx-0" />
+          <div className="font-accent text-sm italic tracking-[0.3em] text-[#8A5A1A]">
+            ॥ शुभ वंशावली ॥
+          </div>
+          <h1 className="mt-2 font-display text-4xl leading-tight text-maroon sm:text-5xl">
+            {t("auth.headline")}
+          </h1>
+          <Divider />
+          <p className="text-[17px] leading-relaxed text-[#3A2214]">
+            वंशम में परिवार की हर पीढ़ी, हर रिश्ता, हर याद एक वृक्ष की तरह
+            संजोई जाती है — ताकि आने वाली संतानें अपने पूर्वजों को जान सकें।
+          </p>
+          <div className="mt-6 grid grid-cols-2 gap-3 text-left text-[15px] font-semibold text-[#3A2214]">
+            {[
+              [Users, "असीमित परिवार-सदस्य"],
+              [ImageIcon, "चित्र व यादें"],
+              [Dna, "डीएनए खोज"],
+              [ShieldCheck, "सुरक्षित व निजी डेटा"],
+            ].map(([Ic, t]) => {
+              const I = Ic as typeof Users;
+              return (
+                <div key={t as string} className="flex items-center gap-2">
+                  <span className="flex size-8 items-center justify-center rounded-full border border-gold-dark bg-parchment-light text-maroon">
+                    <I className="size-4" />
+                  </span>
+                  {t as string}
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-4 md:justify-start">
+            <button className="vs-btn" onClick={onStart}>
+              {t("auth.start")}
+            </button>
+            <button className="vs-btn vs-btn-ghost" onClick={onLogin}>
+              {t("auth.login")}
+            </button>
+          </div>
+        </div>
+        <div>
+          <TreeArt maxWidth={480} />
+          <p className="mt-1 text-center text-sm text-[#6B4A2E]">
+            वृक्ष पर माउस ले जाइए — पत्तियाँ हवा में झूमेंगी।
+          </p>
+        </div>
+      </div>
+    </FarmaanScroll>
+  </motion.div>
+  );
+};
+
 const RegistrationForm = ({
   onLoginClick,
+  onBack,
   onOtpSent,
 }: {
   onLoginClick: () => void;
+  onBack: () => void;
   onOtpSent: (data: {
     name: string;
     mobile_number: string;
@@ -135,441 +219,185 @@ const RegistrationForm = ({
     mobile_number: "",
     password: "",
   });
-
   const { mutate: sendOtp, isPending } = useSendOtp();
+  const t = useT();
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     sendOtp(
       { mobile_number: formData.mobile_number },
-      {
-        onSuccess: () => {
-          onOtpSent(formData);
-        },
-      },
+      { onSuccess: () => onOtpSent(formData) },
     );
   };
 
   return (
-    <motion.div
-      key="registration"
-      variants={fadeVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      className="w-full flex flex-col lg:flex-row"
-    >
-      <div className="w-full lg:w-1/2 relative order-1">
-        <div className="absolute inset-0 bg-amber-100/50 backdrop-blur-sm" />
-
-        <div className="relative z-10 px-5 sm:px-8 lg:px-12 py-6 pt-16 sm:pt-20 lg:pt-24 flex flex-col justify-center min-h-[70vh] lg:min-h-screen">
-          <form
-            className="space-y-4 sm:space-y-5 w-full max-w-md mx-auto"
-            onSubmit={handleSubmit}
-          >
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-              className="relative"
-            >
-              <input
-                type="text"
-                placeholder="Full Name"
-                value={formData.name}
-                onChange={(e) =>
-                  setFormData({ ...formData, name: e.target.value })
-                }
-                className="w-full pl-4 sm:pl-6 pr-12 sm:pr-14 py-3 sm:py-4 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-600 placeholder-gray-400 shadow-[0_4px_20px_rgba(0,0,0,0.08)] text-sm sm:text-base font-medium"
-                required
-              />
-              <UserIcon
-                className="absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#ea580c]"
-                strokeWidth={2.5}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="relative"
-            >
-              <input
-                type="tel"
-                placeholder="Mobile"
-                value={formData.mobile_number}
-                onChange={(e) =>
-                  setFormData({ ...formData, mobile_number: e.target.value })
-                }
-                className="w-full pl-4 sm:pl-6 pr-12 sm:pr-14 py-3 sm:py-4 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-600 placeholder-gray-400 shadow-[0_4px_20px_rgba(0,0,0,0.08)] text-sm sm:text-base font-medium"
-                required
-              />
-              <Phone
-                className="absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#ea580c]"
-                strokeWidth={2.5}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.3 }}
-              className="relative"
-            >
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={formData.password}
-                onChange={(e) =>
-                  setFormData({ ...formData, password: e.target.value })
-                }
-                className="w-full pl-4 sm:pl-6 pr-12 sm:pr-14 py-3 sm:py-4 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-600 placeholder-gray-400 shadow-[0_4px_20px_rgba(0,0,0,0.08)] text-sm sm:text-base font-medium"
-                required
-              />
-              <div
-                className="absolute right-5 top-1/2 -translate-y-1/2 cursor-pointer text-[#ea580c]"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? (
-                  <EyeOff className="h-5 w-5" strokeWidth={2.5} />
-                ) : (
-                  <Lock className="h-5 w-5" strokeWidth={2.5} />
-                )}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.4 }}
-              className="flex justify-center pt-4 sm:pt-6"
-            >
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                type="submit"
-                disabled={isPending}
-                className="px-12 sm:px-20 py-3 sm:py-3.5 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isPending ? "Sending OTP..." : "Get OTP"}
-              </motion.button>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-              className="pt-3 sm:pt-4"
-            >
-              <p className="text-[#c2410c] text-base text-center">
-                Already have an account?{" "}
-                <span
-                  className="text-[#ea580c] font-semibold cursor-pointer hover:underline"
-                  onClick={() => onLoginClick()}
-                >
-                  Login
-                </span>
-              </p>
-            </motion.div>
-          </form>
+    <Screen id="registration" maxWidth={560}>
+      <BackLink onClick={onBack} />
+      <Title sub="परिवार का पहला पन्ना खोलिए">{t("auth.create")}</Title>
+      <form className="space-y-4" onSubmit={handleSubmit}>
+        <div>
+          <p className="mb-1.5 text-sm font-semibold text-[#8A5A1A]">{t("auth.language")}</p>
+          <LanguageSelect />
         </div>
-      </div>
-
-      <div className="w-full lg:w-1/2 relative order-2">
-        <div className="absolute inset-0" />
-
-        <div className="relative z-10 px-5 sm:px-8 lg:px-12 py-8 sm:py-10 lg:py-12 text-white flex flex-col items-center justify-center min-h-[30vh] lg:min-h-screen text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="w-full max-w-xs mx-auto"
-          >
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold mb-2 leading-tight">
-              Preserve your family legacy
-            </h2>
-            <div className="w-12 sm:w-16 h-0.5 bg-white/60 mx-auto my-3 sm:my-4" />
-
-            <h3 className="text-base sm:text-lg font-medium mb-6 sm:mb-10 text-white/90">
-              Create your Account
-            </h3>
-
-            <div className="flex gap-3 sm:gap-4 justify-center">
-              {[
-                {
-                  src: "https://www.svgrepo.com/show/475656/google-color.svg",
-                  alt: "Google",
-                },
-                {
-                  src: "https://www.svgrepo.com/show/475647/facebook-color.svg",
-                  alt: "Facebook",
-                },
-              ].map((social, index) => (
-                <motion.button
-                  key={social.alt}
-                  initial={{ opacity: 0, scale: 0.5 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.4 + index * 0.1 }}
-                  whileHover={{ scale: 1.1 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="bg-white w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg cursor-pointer"
-                >
-                  <img
-                    src={social.src}
-                    alt={social.alt}
-                    className="w-5 h-5 sm:w-7 sm:h-7"
-                  />
-                </motion.button>
-              ))}
-
-              <motion.button
-                initial={{ opacity: 0, scale: 0.5 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: 0.6 }}
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-                className="bg-white w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl flex items-center justify-center shadow-lg cursor-pointer"
-              >
-                <svg
-                  className="w-5 h-5 sm:w-7 sm:h-7 fill-black"
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                >
-                  <g>
-                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                  </g>
-                </svg>
-              </motion.button>
-            </div>
-          </motion.div>
+        <Field
+          type="text"
+          placeholder={t("auth.name")}
+          value={formData.name}
+          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+          icon={<UserIcon className="size-5" />}
+          required
+        />
+        <Field
+          type="tel"
+          placeholder={t("auth.mobile")}
+          value={formData.mobile_number}
+          onChange={(e) =>
+            setFormData({ ...formData, mobile_number: e.target.value })
+          }
+          icon={<Phone className="size-5" />}
+          required
+        />
+        <Field
+          type={showPassword ? "text" : "password"}
+          placeholder={t("auth.password")}
+          value={formData.password}
+          onChange={(e) =>
+            setFormData({ ...formData, password: e.target.value })
+          }
+          right={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label="पासवर्ड दिखाएँ/छिपाएँ"
+            >
+              {showPassword ? <EyeOff className="size-5" /> : <Lock className="size-5" />}
+            </button>
+          }
+          required
+        />
+        <div className="flex justify-center pt-3">
+          <button type="submit" disabled={isPending} className="vs-btn w-full sm:w-auto sm:px-14">
+            {isPending ? "…" : t("auth.getotp")}
+          </button>
         </div>
-      </div>
-    </motion.div>
+        <p className="pt-1 text-center text-base text-[#5A3D26]">
+          {t("auth.haveacc")}{" "}
+          <button type="button" className="font-bold text-maroon hover:underline" onClick={onLoginClick}>
+            {t("auth.login")}
+          </button>
+        </p>
+      </form>
+    </Screen>
   );
 };
 
-// Login Form
 const LoginForm = ({
   onBackToRegister,
+  onBack,
   onLoginSuccess,
 }: {
   onBackToRegister: () => void;
+  onBack: () => void;
   onLoginSuccess: (user: User) => void;
 }) => {
   const [showPassword, setShowPassword] = useState(false);
-  const [formData, setFormData] = useState({
-    mobile_number: "",
-    password: "",
-  });
-
+  const [formData, setFormData] = useState({ mobile_number: "", password: "" });
   const { mutate: login, isPending } = useLogin();
+  const t = useT();
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    login(formData, {
-      onSuccess: (data) => {
-        onLoginSuccess(data.user);
-      },
-    });
+    login(formData, { onSuccess: (data) => onLoginSuccess(data.user) });
   };
 
   return (
-    <motion.div
-      key="login"
-      variants={fadeVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-      className="w-full flex flex-col lg:flex-row"
-    >
-      <div className="w-full lg:w-1/2 relative order-1">
-        <div className="absolute inset-0 bg-amber-100/50 backdrop-blur-sm" />
-
-        <div className="relative z-10 px-5 sm:px-8 lg:px-12 py-6 pt-16 sm:pt-20 lg:pt-24 flex flex-col justify-center min-h-[70vh] lg:min-h-screen">
-          <form
-            className="space-y-4 sm:space-y-5 w-full max-w-md mx-auto"
-            onSubmit={handleLogin}
-          >
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.1 }}
-              className="relative"
+    <Screen id="login" maxWidth={540}>
+      <BackLink onClick={onBack} />
+      <Title sub={t("auth.welcomeback")}>{t("auth.login")}</Title>
+      <form className="space-y-4" onSubmit={handleLogin}>
+        <Field
+          type="tel"
+          placeholder={t("auth.mobile")}
+          value={formData.mobile_number}
+          onChange={(e) =>
+            setFormData({ ...formData, mobile_number: e.target.value })
+          }
+          icon={<Phone className="size-5" />}
+          required
+        />
+        <Field
+          type={showPassword ? "text" : "password"}
+          placeholder={t("auth.password")}
+          value={formData.password}
+          onChange={(e) =>
+            setFormData({ ...formData, password: e.target.value })
+          }
+          right={
+            <button
+              type="button"
+              onClick={() => setShowPassword(!showPassword)}
+              aria-label="पासवर्ड दिखाएँ/छिपाएँ"
             >
-              <input
-                type="tel"
-                placeholder="Mobile Number"
-                value={formData.mobile_number}
-                onChange={(e) =>
-                  setFormData({ ...formData, mobile_number: e.target.value })
-                }
-                className="w-full pl-4 sm:pl-6 pr-12 sm:pr-14 py-3 sm:py-4 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-600 placeholder-gray-400 shadow-[0_4px_20px_rgba(0,0,0,0.08)] text-sm sm:text-base font-medium"
-                required
-              />
-              <Phone
-                className="absolute right-5 top-1/2 -translate-y-1/2 h-5 w-5 text-[#ea580c]"
-                strokeWidth={2.5}
-              />
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: -30 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
-              className="relative"
-            >
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Password"
-                value={formData.password}
-                onChange={(e) =>
-                  setFormData({ ...formData, password: e.target.value })
-                }
-                className="w-full pl-4 sm:pl-6 pr-12 sm:pr-14 py-3 sm:py-4 rounded-lg bg-white border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-600 placeholder-gray-400 shadow-[0_4px_20px_rgba(0,0,0,0.08)] text-sm sm:text-base font-medium"
-                required
-              />
-              <div
-                className="absolute right-5 top-1/2 -translate-y-1/2 cursor-pointer text-[#ea580c]"
-                onClick={() => setShowPassword(!showPassword)}
-              >
-                {showPassword ? (
-                  <EyeOff className="h-5 w-5" strokeWidth={2.5} />
-                ) : (
-                  <Lock className="h-5 w-5" strokeWidth={2.5} />
-                )}
-              </div>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.3 }}
-              className="flex justify-center pt-4 sm:pt-6"
-            >
-              <motion.button
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                type="submit"
-                disabled={isPending}
-                className="px-12 sm:px-20 py-3 sm:py-3.5 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isPending ? "Logging in..." : "Login"}
-              </motion.button>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.4 }}
-              className="pt-3 sm:pt-4"
-            >
-              <p className="text-[#c2410c] text-base text-center">
-                Don&apos;t have an account?{" "}
-                <span
-                  className="text-[#ea580c] font-semibold cursor-pointer hover:underline"
-                  onClick={onBackToRegister}
-                >
-                  Register
-                </span>
-              </p>
-            </motion.div>
-          </form>
+              {showPassword ? <Eye className="size-5" /> : <Lock className="size-5" />}
+            </button>
+          }
+          required
+        />
+        <div className="flex justify-center pt-3">
+          <button type="submit" disabled={isPending} className="vs-btn w-full sm:w-auto sm:px-16">
+            {isPending ? "…" : t("auth.login")}
+          </button>
         </div>
-      </div>
-
-      <div className="w-full lg:w-1/2 relative order-2">
-        <div className="absolute inset-0" />
-        <div className="relative z-10 px-5 sm:px-8 lg:px-12 py-8 sm:py-10 lg:py-12 text-white flex flex-col items-center justify-center min-h-[30vh] lg:min-h-screen text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="w-full max-w-xs mx-auto"
-          >
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold mb-2 leading-tight">
-              Preserve your family legacy
-            </h2>
-            <div className="w-12 sm:w-16 h-0.5 bg-white/60 mx-auto my-3 sm:my-4" />
-            <h3 className="text-base sm:text-lg font-medium mb-6 sm:mb-10 text-white/90">
-              Welcome Back
-            </h3>
-          </motion.div>
-        </div>
-      </div>
-    </motion.div>
+        <p className="pt-1 text-center text-base text-[#5A3D26]">
+          {t("auth.noacc")}{" "}
+          <button type="button" className="font-bold text-maroon hover:underline" onClick={onBackToRegister}>
+            {t("auth.register")}
+          </button>
+        </p>
+      </form>
+    </Screen>
   );
 };
 
-// Login Invite Screen
-const LoginInviteScreen = ({
+const InviteScreen = ({
+  heading,
+  label,
+  note,
+  cta,
   inviteCode,
   setInviteCode,
   onBack,
   onNext,
+  id,
 }: {
+  id: string;
+  heading: string;
+  label: string;
+  note?: React.ReactNode;
+  cta: string;
   inviteCode: string;
   setInviteCode: (value: string) => void;
   onBack: () => void;
   onNext: () => void;
 }) => (
-  <motion.div
-    key="loginInvite"
-    variants={pageVariants}
-    initial="initial"
-    animate="animate"
-    exit="exit"
-    className="w-full min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-20 sm:pt-24 pb-8 relative"
-  >
-    <BackButton onClick={onBack} />
-
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="text-center mb-6 sm:mb-8"
-    >
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold text-white leading-tight">
-        Preserve your family legacy
-      </h2>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15, duration: 0.4 }}
-      className="bg-white rounded-2xl shadow-2xl px-6 sm:px-10 py-8 sm:py-10 w-full max-w-lg mx-auto"
-    >
-      <h3 className="text-[#c2410c] text-xl sm:text-2xl font-bold text-center mb-6 sm:mb-8">
-        Enter Invite Code
-      </h3>
-
-      <div className="mb-8">
-        <label className="text-[#c2410c] font-semibold text-base sm:text-lg block mb-2">
-          Your Family Invite Code
-        </label>
-        <input
-          type="text"
-          value={inviteCode}
-          onChange={(e) => setInviteCode(e.target.value)}
-          placeholder="Enter code here"
-          className="w-full px-4 py-4 rounded-lg bg-[#f8e8e0] border-2 border-[#e8d4cc] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/30 focus:border-[#c2410c] transition-all text-gray-700 text-base sm:text-lg"
-        />
-      </div>
-
-      <motion.button
-        whileHover={{ scale: 1.02 }}
-        whileTap={{ scale: 0.98 }}
-        onClick={onNext}
-        className="w-full py-3.5 sm:py-4 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-full shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110"
-      >
-        Continue to Dashboard
-      </motion.button>
-    </motion.div>
-  </motion.div>
+  <Screen id={id} maxWidth={520}>
+    <BackLink onClick={onBack} />
+    <Title>{heading}</Title>
+    <label className="mb-2 block text-[17px] font-semibold text-maroon">{label}</label>
+    <input
+      type="text"
+      value={inviteCode}
+      onChange={(e) => setInviteCode(e.target.value)}
+      placeholder="कोड यहाँ लिखिए"
+      className="vs-input"
+    />
+    {note && <div className="mt-4 text-[15px] leading-relaxed text-[#5A3D26]">{note}</div>}
+    <button className="vs-btn mt-7 w-full" onClick={onNext}>
+      {cta}
+    </button>
+  </Screen>
 );
 
-// PaymentScreen - defined outside to prevent re-renders
 const PaymentScreen = ({
   onBack,
   onPay,
@@ -577,262 +405,83 @@ const PaymentScreen = ({
   onBack: () => void;
   onPay: (amount: number) => void;
 }) => (
-  <motion.div
-    key="payment"
-    variants={pageVariants}
-    initial="initial"
-    animate="animate"
-    exit="exit"
-    className="w-full min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-20 sm:pt-24 pb-8 relative"
-  >
-    <BackButton onClick={onBack} />
-
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="text-center mb-6 sm:mb-8"
-    >
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold text-white leading-tight">
-        Preserve your family legacy
-      </h2>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15, duration: 0.4 }}
-      className="bg-white rounded-2xl shadow-2xl px-6 sm:px-10 py-8 sm:py-10 w-full max-w-2xl mx-auto"
-    >
-      <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 lg:gap-8">
-        <div className="space-y-4 sm:space-y-5">
-          {[
-            { icon: "👨‍👩‍👧‍👦", text: "Upto 5 Generations" },
-            { icon: "👥", text: "Unlimited Family Member" },
-            { icon: "🖼️", text: "Photos and Memories" },
-            { icon: "🔒", text: "Secure and Private Data" },
-          ].map((feature, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 + index * 0.1 }}
-              className="flex items-center gap-3"
-            >
-              <span className="text-2xl">{feature.icon}</span>
-              <span className="text-[#333] font-semibold text-base sm:text-lg">
-                {feature.text}
-              </span>
-            </motion.div>
-          ))}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ delay: 0.3 }}
-          className="bg-[#f8d5c8] rounded-xl px-6 sm:px-8 py-4 sm:py-5 text-center flex-shrink-0"
-        >
-          <p className="text-[#c2410c] font-semibold text-base sm:text-lg">
-            Price:
-          </p>
-          <p className="text-[#c2410c] font-bold text-3xl sm:text-4xl">₹1</p>
-          <p className="text-[#c2410c] font-semibold text-lg sm:text-xl">
-            /Year
-          </p>
-        </motion.div>
+  <Screen id="payment" maxWidth={640}>
+    <BackLink onClick={onBack} />
+    <Title sub="एक बार सहेजिए, पीढ़ियाँ पढ़ें">वंशावली का सदस्यता-पत्र</Title>
+    <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+      <ul className="space-y-3.5 text-[17px] font-semibold text-[#3A2214]">
+        {[
+          ["👨‍👩‍👧‍👦", "5 पीढ़ियों तक"],
+          ["👥", "असीमित परिवार-सदस्य"],
+          ["🖼️", "चित्र व यादें"],
+          ["🔒", "सुरक्षित व निजी डेटा"],
+        ].map(([i, t]) => (
+          <li key={t} className="flex items-center gap-3">
+            <span className="text-2xl">{i}</span>
+            {t}
+          </li>
+        ))}
+      </ul>
+      <div className="shrink-0 rounded-md border-2 border-gold-dark bg-parchment-light px-8 py-4 text-center shadow-[inset_0_0_20px_rgba(166,116,32,.25)]">
+        <p className="text-base font-semibold text-[#8A5A1A]">शुल्क</p>
+        <p className="font-display text-5xl text-maroon">₹1</p>
+        <p className="text-lg font-semibold text-[#8A5A1A]">/वर्ष</p>
       </div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.4 }}
-        className="grid grid-cols-3 gap-3 sm:gap-4 mt-8 sm:mt-10"
-      >
-        <div className="border-2 border-gray-200 rounded-xl p-3 sm:p-4 flex flex-col items-center justify-center gap-1 cursor-pointer hover:border-[#c2410c] transition-colors">
-          <div className="flex items-center gap-2">
-            <div className="bg-[#5f259f] text-white text-xs font-bold px-1.5 py-0.5 rounded">
-              UPI
-            </div>
-            <div className="flex flex-col items-start">
-              <span className="text-xs font-medium">G Pay</span>
-              <span className="text-xs font-medium">G Pay</span>
-            </div>
-          </div>
+    </div>
+    <div className="mt-7 grid grid-cols-3 gap-3 text-center text-sm font-semibold text-[#3A2214]">
+      {["UPI", "कार्ड", "नेट बैंकिंग"].map((m) => (
+        <div key={m} className="rounded-md border border-gold-dark bg-parchment-light/70 py-3">
+          {m}
         </div>
-
-        <div className="border-2 border-gray-200 rounded-xl p-3 sm:p-4 flex items-center justify-center gap-2 cursor-pointer hover:border-[#c2410c] transition-colors">
-          <div className="bg-[#eb6f2d] rounded p-1">
-            <div className="w-4 h-3 bg-white rounded-sm"></div>
-          </div>
-          <div className="flex flex-col">
-            <span className="text-[#1a1f71] font-bold text-xs">VISA</span>
-            <div className="flex">
-              <div className="w-3 h-3 bg-[#eb001b] rounded-full -mr-1"></div>
-              <div className="w-3 h-3 bg-[#f79e1b] rounded-full"></div>
-            </div>
-          </div>
-        </div>
-
-        <div className="border-2 border-gray-200 rounded-xl p-3 sm:p-4 flex items-center justify-center gap-2 cursor-pointer hover:border-[#c2410c] transition-colors">
-          <span className="text-[#c2410c] text-xl">🏛️</span>
-          <span className="text-[#333] font-medium text-xs sm:text-sm">
-            Net Banking
-          </span>
-        </div>
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.5 }}
-        className="mt-8 sm:mt-10"
-      >
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          onClick={() => onPay(1)} // Amount in INR as requested
-          className="w-full py-3.5 sm:py-4 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-full shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110"
-        >
-          Proceed to Secure Payment
-        </motion.button>
-      </motion.div>
-    </motion.div>
-  </motion.div>
+      ))}
+    </div>
+    <button className="vs-btn mt-8 w-full" onClick={() => onPay(1)}>
+      सुरक्षित भुगतान करें
+    </button>
+  </Screen>
 );
 
-// FamilyChoiceScreen - defined outside to prevent re-renders
 const FamilyChoiceScreen = ({
   onPayment,
   onJoinFamily,
 }: {
   onPayment: () => void;
   onJoinFamily: () => void;
-}) => (
-  <motion.div
-    key="familyChoice"
-    variants={pageVariants}
-    initial="initial"
-    animate="animate"
-    exit="exit"
-    className="w-full min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-16 sm:pt-20"
-  >
-    <motion.div
-      initial={{ opacity: 0, y: -20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 }}
-      className="text-center mb-6 sm:mb-8"
-    >
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold text-white mb-3 leading-tight">
-        Preserve your family legacy
-      </h2>
-      <h3 className="text-lg sm:text-xl font-serif italic font-semibold text-[#78350f] mt-4">
-        How would you like to Continue?
-      </h3>
-    </motion.div>
-
-    <motion.div
-      initial={{ opacity: 0, y: 30 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.15, duration: 0.4 }}
-      className="bg-white rounded-2xl shadow-2xl px-6 sm:px-10 py-8 sm:py-10 w-full max-w-2xl mx-auto"
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
-        <motion.div
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.2 }}
-          className="flex flex-col items-center"
-        >
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={onPayment}
-            className="w-full px-6 py-3 sm:py-3.5 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-full shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110 mb-4 sm:mb-6"
-          >
-            Create New Family
-          </motion.button>
-          <div className="text-left w-full">
-            <p className="text-[#c2410c] font-semibold text-base sm:text-lg mb-2">
-              Full access (Admin)
-            </p>
-            <ul className="text-[#c2410c] text-sm sm:text-base space-y-1">
-              <li>- Full control</li>
-              <li>- Edit family tree</li>
-              <li>- Manage members</li>
-            </ul>
-          </div>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, x: 30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3 }}
-          className="flex flex-col items-center"
-        >
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={onJoinFamily}
-            className="w-full px-6 py-3 sm:py-3.5 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-full shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110 mb-4 sm:mb-6"
-          >
-            Join Existing Family
-          </motion.button>
-          <div className="text-left w-full">
-            <p className="text-[#c2410c] font-semibold text-base sm:text-lg mb-2">
-              Viewer Access
-            </p>
-            <ul className="text-[#c2410c] text-sm sm:text-base space-y-1">
-              <li>- View only</li>
-              <li>- Invite Required</li>
-            </ul>
-          </div>
-        </motion.div>
-      </div>
-    </motion.div>
-  </motion.div>
-);
-
-// Animation variants for smooth GPU-accelerated transitions
-const pageVariants = {
-  initial: {
-    opacity: 0,
-    x: 50,
-    scale: 0.98,
-  },
-  animate: {
-    opacity: 1,
-    x: 0,
-    scale: 1,
-    transition: {
-      duration: 0.3,
-      ease: [0.25, 0.46, 0.45, 0.94] as const, // easeOutQuad for smooth feel
-    },
-  },
-  exit: {
-    opacity: 0,
-    x: -50,
-    scale: 0.98,
-    transition: {
-      duration: 0.2,
-      ease: [0.55, 0.06, 0.68, 0.19] as const, // easeInQuad for snappy exit
-    },
-  },
-};
-
-// Fade variant for simpler transitions
-const fadeVariants = {
-  initial: { opacity: 0, y: 20 },
-  animate: {
-    opacity: 1,
-    y: 0,
-    transition: { duration: 0.3, ease: "easeOut" as const },
-  },
-  exit: {
-    opacity: 0,
-    y: -20,
-    transition: { duration: 0.2, ease: "easeIn" as const },
-  },
+}) => {
+  const t = useT();
+  return (
+  <Screen id="familyChoice" maxWidth={700}>
+    <Title sub="आप आगे कैसे बढ़ना चाहेंगे?">{t("auth.choose")}</Title>
+    <div className="grid gap-5 sm:grid-cols-2">
+      {[
+        {
+          title: t("auth.newfamily"),
+          badge: "पूर्ण अधिकार (एडमिन)",
+          pts: ["पूरा नियंत्रण", "वंश वृक्ष संपादन", "सदस्यों का प्रबंधन"],
+          on: onPayment,
+        },
+        {
+          title: t("auth.joinfamily"),
+          badge: "दर्शक अधिकार",
+          pts: ["केवल देखना", "आमंत्रण आवश्यक"],
+          on: onJoinFamily,
+        },
+      ].map((c) => (
+        <div key={c.title} className="vs-card flex flex-col rounded-md p-5">
+          <button className="vs-btn w-full" onClick={c.on}>
+            {c.title}
+          </button>
+          <p className="mt-4 text-lg font-bold text-maroon">{c.badge}</p>
+          <ul className="mt-1 space-y-1 text-[15px] text-[#3A2214]">
+            {c.pts.map((p) => (
+              <li key={p}>❖ {p}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </Screen>
+  );
 };
 
 const OtpScreen = ({
@@ -850,12 +499,8 @@ const OtpScreen = ({
 }) => {
   const [otp, setOtp] = useState(["", "", "", "", "", ""]);
   const [resendTimer, setResendTimer] = useState(30);
+  const t = useT();
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const otpAnimated = useRef(false);
-
-  useEffect(() => {
-    otpAnimated.current = true;
-  }, []);
 
   useEffect(() => {
     if (resendTimer > 0) {
@@ -864,21 +509,13 @@ const OtpScreen = ({
     }
   }, [resendTimer]);
 
-  const shouldAnimate = !otpAnimated.current;
-
   const handleOtpChange = (index: number, value: string) => {
-    if (value.length > 1) {
-      value = value.slice(-1);
-    }
+    if (value.length > 1) value = value.slice(-1);
     if (!/^\d*$/.test(value)) return;
-
     const newOtp = [...otp];
     newOtp[index] = value;
     setOtp(newOtp);
-
-    if (value && index < 5) {
-      otpInputRefs.current[index + 1]?.focus();
-    }
+    if (value && index < 5) otpInputRefs.current[index + 1]?.focus();
   };
 
   const handleOtpKeyDown = (index: number, e: React.KeyboardEvent) => {
@@ -896,92 +533,54 @@ const OtpScreen = ({
   };
 
   return (
-    <motion.div
-      key="otp"
-      variants={pageVariants}
-      initial={shouldAnimate ? "initial" : false}
-      animate="animate"
-      exit="exit"
-      className="w-full min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-20 sm:pt-24 relative"
-    >
-      <BackButton shouldAnimate={shouldAnimate} onClick={onBack} />
-
-      <motion.div
-        initial={shouldAnimate ? { opacity: 0, y: -20 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.1 }}
-        className="text-center mb-6 sm:mb-8"
-      >
-        <h2 className="text-2xl sm:text-3xl lg:text-4xl font-serif italic font-bold text-white mb-2 leading-tight">
-          Preserve your family legacy
-        </h2>
-        <h3 className="text-lg sm:text-xl font-semibold text-[#c2410c] mt-4">
-          Verify Account
-        </h3>
-      </motion.div>
-
-      <motion.div
-        initial={shouldAnimate ? { opacity: 0, y: 30 } : false}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.15, duration: 0.4 }}
-        className="bg-white rounded-2xl shadow-2xl px-6 sm:px-10 py-8 sm:py-10 w-full max-w-md mx-auto"
-      >
-        <h4 className="text-[#c2410c] text-lg sm:text-xl font-semibold text-center mb-6 sm:mb-8">
-          OTP Sent to {mobileNumber}
-        </h4>
-
-        <div className="flex justify-center gap-2 sm:gap-4 mb-8 sm:mb-10">
-          {otp.map((digit, index) => (
-            <motion.input
-              key={index}
-              initial={shouldAnimate ? { opacity: 0, y: 20 } : false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + index * 0.05 }}
-              ref={(el) => {
-                otpInputRefs.current[index] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={1}
-              value={digit}
-              onChange={(e) => handleOtpChange(index, e.target.value)}
-              onKeyDown={(e) => handleOtpKeyDown(index, e)}
-              className="w-12 h-14 sm:w-14 sm:h-16 text-center text-xl sm:text-2xl font-bold rounded-lg bg-[#f8d5c8] border-2 border-[#f0b8a8] focus:outline-none focus:ring-2 focus:ring-[#c2410c]/50 focus:border-[#c2410c] transition-all text-[#78350f]"
-            />
-          ))}
-        </div>
-
-        <div className="flex justify-center">
-          <motion.button
-            whileHover={{ scale: 1.03 }}
-            whileTap={{ scale: 0.97 }}
-            onClick={() => onVerify(otp.join(""))}
-            disabled={isRegistering || otp.join("").length < 6}
-            className="px-12 sm:px-16 py-3 sm:py-3.5 bg-gradient-to-b from-[#fcd34d] to-[#d97706] border-2 border-[#b45309] text-[#78350f] font-bold text-base sm:text-lg rounded-xl shadow-[0_4px_0_rgb(180,83,9)] active:shadow-none active:translate-y-[4px] transform transition-all hover:brightness-110 disabled:opacity-50"
-          >
-            {isRegistering ? "Registering..." : "Verify & Register"}
-          </motion.button>
-        </div>
-      </motion.div>
-
-      <div className="mt-6 sm:mt-8">
+    <Screen id="otp" maxWidth={500}>
+      <BackLink onClick={onBack} />
+      <Title sub={<>OTP भेजा गया: <b className="text-maroon">{mobileNumber}</b></>}>
+        {t("auth.verify")}
+      </Title>
+      <div className="mb-8 flex justify-center gap-2 sm:gap-3">
+        {otp.map((digit, index) => (
+          <input
+            key={index}
+            ref={(el) => {
+              otpInputRefs.current[index] = el;
+            }}
+            type="text"
+            inputMode="numeric"
+            maxLength={1}
+            value={digit}
+            onChange={(e) => handleOtpChange(index, e.target.value)}
+            onKeyDown={(e) => handleOtpKeyDown(index, e)}
+            aria-label={`अंक ${index + 1}`}
+            className="vs-input !h-14 !w-11 !min-h-0 !px-0 text-center font-display text-2xl text-maroon sm:!w-13"
+          />
+        ))}
+      </div>
+      <div className="flex justify-center">
+        <button
+          className="vs-btn px-12"
+          onClick={() => onVerify(otp.join(""))}
+          disabled={isRegistering || otp.join("").length < 6}
+        >
+          {isRegistering ? "पंजीकरण हो रहा है…" : t("auth.verifybtn")}
+        </button>
+      </div>
+      <div className="mt-5 text-center">
         {resendTimer > 0 ? (
-          <p className="text-[#78350f] text-base sm:text-lg font-medium">
-            Resend OTP in{" "}
-            <span className="font-bold text-[#c2410c]">{resendTimer}s</span>
+          <p className="text-[#5A3D26]">
+            {t("auth.resend")}: <span className="font-bold text-maroon">{resendTimer}s</span>
           </p>
         ) : (
-          <button
-            onClick={handleResendOtp}
-            className="text-[#c2410c] text-base sm:text-lg font-semibold hover:underline cursor-pointer"
-          >
-            Resend OTP
+          <button onClick={handleResendOtp} className="font-semibold text-maroon hover:underline">
+            {t("auth.resend")}
           </button>
         )}
       </div>
-    </motion.div>
+    </Screen>
   );
 };
+
+/* ───────────────────────── page ───────────────────────── */
 
 export default function RegistrationScreen() {
   const router = useRouter();
@@ -999,6 +598,7 @@ export default function RegistrationScreen() {
     }
   }, [user, router, isMounted]);
 
+  const [showIntro, setShowIntro] = useState(true);
   const [showOtpScreen, setShowOtpScreen] = useState(false);
   const [showFamilyChoice, setShowFamilyChoice] = useState(false);
   const [showPayment, setShowPayment] = useState(false);
@@ -1019,19 +619,13 @@ export default function RegistrationScreen() {
     }
 
     try {
-      console.log("[Payment] Initiating order creation for amount:", amount);
       const orderData = await createOrder({ amount });
 
       if (!orderData || !orderData.success || !orderData.order) {
-        console.error(
-          "[Payment] Order creation failed or returned invalid data:",
-          orderData,
-        );
+        console.error("[Payment] Order creation failed:", orderData);
         toast.error("Failed to initiate payment. Please try again.");
         return;
       }
-
-      console.log("[Payment] Order created successfully:", orderData.order.id);
 
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
@@ -1041,10 +635,6 @@ export default function RegistrationScreen() {
         description: "Family Tree Subscription",
         order_id: orderData.order.id,
         handler: async (response: any) => {
-          console.log(
-            "[Payment] Success handler triggered:",
-            response.razorpay_payment_id,
-          );
           try {
             const verification = await verifyPayment({
               razorpay_order_id: response.razorpay_order_id,
@@ -1053,13 +643,9 @@ export default function RegistrationScreen() {
             });
 
             if (verification.success) {
-              console.log("[Payment] Verification successful");
               router.push("/dashboard");
             } else {
-              console.error(
-                "[Payment] Verification failed:",
-                verification.message,
-              );
+              console.error("[Payment] Verification failed:", verification.message);
               toast.error(
                 verification.message || "Payment verification failed.",
               );
@@ -1074,7 +660,7 @@ export default function RegistrationScreen() {
           contact: user?.mobile_number || registrationData?.mobile_number || "",
         },
         theme: {
-          color: "#c2410c",
+          color: "#7a1220",
         },
         modal: {
           ondismiss: () => {
@@ -1107,155 +693,147 @@ export default function RegistrationScreen() {
   const handleVerifyOtp = (otpValue: string) => {
     if (registrationData && otpValue.length === 6) {
       register(
-        {
-          ...registrationData,
-          otp: otpValue,
-        },
-        {
-          onSuccess: () => {
-            setShowFamilyChoice(true);
-          },
-        },
+        { ...registrationData, otp: otpValue },
+        { onSuccess: () => setShowFamilyChoice(true) },
       );
     }
   };
 
-  if (isMounted && hasToken && isSessionLoading) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-orange-50">
-        <motion.div
-          animate={{ rotate: 360 }}
-          transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-          className="text-4xl"
-        >
-          🌳
-        </motion.div>
+  const Splash = (
+    <div className="relative flex min-h-screen w-full items-center justify-center bg-[#1C090C]">
+      <SacredBg dark fixed cx="50%" cy="50%" size={620} />
+      <div className="relative z-10 flex flex-col items-center gap-4">
+        <div className="size-14 animate-spin rounded-full border-4 border-gold/30 border-t-gold" />
+        <span className="font-display text-xl text-gold-light">वंशम</span>
       </div>
-    );
+    </div>
+  );
+
+  if (isMounted && hasToken && isSessionLoading) return Splash;
+  if (isMounted && hasToken && !isSessionLoading && user && user.payment === 1) {
+    return <div className="min-h-screen w-full bg-[#1C090C]" />;
   }
 
-  // Also prevent flash of content if we are about to redirect
-  if (
-    isMounted &&
-    hasToken &&
-    !isSessionLoading &&
-    user &&
-    user.payment === 1
-  ) {
-    return (
-      <div className="min-h-screen w-full flex items-center justify-center bg-orange-50" />
-    );
-  }
+  const noOverlay = !showJoinFamily && !showPayment && !showFamilyChoice;
 
   return (
-    <div className="min-h-screen w-full relative flex items-center justify-center overflow-hidden">
-      <div
-        className="absolute inset-0 z-0 bg-cover bg-center"
-        style={{
-          backgroundImage: "url('/images/registration-bg.png')",
-        }}
-      />
-      <div className="absolute inset-0 z-0 bg-orange-700/30" />
+    <div
+      className="relative min-h-screen w-full overflow-x-hidden"
+      style={{
+        background:
+          "radial-gradient(ellipse at 50% 0%, #4A1520 0%, #2E0F14 45%, #1C090C 100%)",
+      }}
+    >
+      <SacredBg dark fixed cx="50%" cy="34%" size={1150} stars />
 
-      <div className="relative z-10 w-full flex flex-col lg:flex-row overflow-hidden">
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="absolute top-3 sm:top-4 left-1/2 transform -translate-x-1/2 z-50"
-        >
-          <div className="bg-white px-5 sm:px-8 py-2 sm:py-3 shadow-xl flex items-center gap-2 sm:gap-3">
-            <div className="text-[#c2410c] text-2xl sm:text-3xl">🌳</div>
-            <h1 className="text-lg sm:text-2xl font-serif text-[#c2410c] font-bold tracking-wider uppercase">
-              VANSHAM
-            </h1>
-          </div>
-        </motion.div>
+      <div className="absolute left-1/2 top-4 z-40 -translate-x-1/2">
+        <Brand />
+      </div>
 
+      <div className="relative z-10">
         <AnimatePresence mode="wait">
-          {showJoinFamily && (
-            <JoinFamilyScreen
+          {showJoinFamily ? (
+            <InviteScreen
+              key="join"
+              id="joinFamily"
+              heading="मौजूदा परिवार से जुड़िए"
+              label="आमंत्रण कोड दर्ज कीजिए"
+              note={
+                <>
+                  <p>इस आमंत्रण से आपको केवल देखने का अधिकार मिलेगा।</p>
+                  <p>आप परिवार का डेटा संपादित नहीं कर सकेंगे।</p>
+                  <p className="mt-2">
+                    आमंत्रण नहीं है?{" "}
+                    <span className="font-bold text-maroon">अपने परिवार के एडमिन से माँगिए</span>
+                  </p>
+                </>
+              }
+              cta="परिवार से जुड़िए"
               inviteCode={inviteCode}
               setInviteCode={setInviteCode}
               onBack={() => setShowJoinFamily(false)}
-              onJoin={() => router.push("/dashboard")}
+              onNext={() => router.push("/dashboard")}
             />
-          )}
-          {!showJoinFamily && showPayment && (
+          ) : showPayment ? (
             <PaymentScreen
+              key="pay"
               onBack={() => setShowPayment(false)}
               onPay={handleRazorpayPayment}
             />
-          )}
-          {!showJoinFamily && !showPayment && showFamilyChoice && (
+          ) : showFamilyChoice ? (
             <FamilyChoiceScreen
+              key="choice"
               onPayment={() => setShowPayment(true)}
               onJoinFamily={() => setShowJoinFamily(true)}
             />
-          )}
-          {!showJoinFamily &&
-            !showPayment &&
-            !showFamilyChoice &&
-            showOtpScreen && (
-              <OtpScreen
-                mobileNumber={registrationData?.mobile_number}
-                isRegistering={isRegistering}
-                onVerify={handleVerifyOtp}
-                onBack={() => setShowOtpScreen(false)}
-                onResend={() => {
-                  if (registrationData?.mobile_number) {
-                    sendOtp({ mobile_number: registrationData.mobile_number });
-                  }
-                }}
-              />
-            )}
-          {!showJoinFamily &&
-            !showPayment &&
-            !showFamilyChoice &&
-            !showOtpScreen &&
-            showLoginInvite && (
-              <LoginInviteScreen
-                inviteCode={inviteCode}
-                setInviteCode={setInviteCode}
-                onBack={() => setShowLoginInvite(false)}
-                onNext={() => router.push("/dashboard")}
-              />
-            )}
-          {!showJoinFamily &&
-            !showPayment &&
-            !showFamilyChoice &&
-            !showOtpScreen &&
-            !showLoginInvite &&
-            showLogin && (
-              <LoginForm
-                onBackToRegister={() => setShowLogin(false)}
-                onLoginSuccess={(user) => {
-                  if (user.payment === 0) {
-                    setShowFamilyChoice(true);
-                    setShowLogin(false);
-                  } else {
-                    setShowLogin(false);
-                    router.push("/dashboard");
-                  }
-                }}
-              />
-            )}
-          {!showJoinFamily &&
-            !showPayment &&
-            !showFamilyChoice &&
-            !showOtpScreen &&
-            !showLoginInvite &&
-            !showLogin && (
+          ) : showOtpScreen ? (
+            <OtpScreen
+              key="otp"
+              mobileNumber={registrationData?.mobile_number}
+              isRegistering={isRegistering}
+              onVerify={handleVerifyOtp}
+              onBack={() => setShowOtpScreen(false)}
+              onResend={() => {
+                if (registrationData?.mobile_number) {
+                  sendOtp({ mobile_number: registrationData.mobile_number });
+                }
+              }}
+            />
+          ) : showLoginInvite ? (
+            <InviteScreen
+              key="loginInvite"
+              id="loginInvite"
+              heading="आमंत्रण कोड दर्ज कीजिए"
+              label="आपके परिवार का आमंत्रण कोड"
+              cta="डैशबोर्ड पर जाइए"
+              inviteCode={inviteCode}
+              setInviteCode={setInviteCode}
+              onBack={() => setShowLoginInvite(false)}
+              onNext={() => router.push("/dashboard")}
+            />
+          ) : showLogin ? (
+            <LoginForm
+              key="login"
+              onBack={() => {
+                setShowLogin(false);
+                setShowIntro(true);
+              }}
+              onBackToRegister={() => setShowLogin(false)}
+              onLoginSuccess={(u) => {
+                if (u.payment === 0) {
+                  setShowFamilyChoice(true);
+                  setShowLogin(false);
+                } else {
+                  setShowLogin(false);
+                  router.push("/dashboard");
+                }
+              }}
+            />
+          ) : showIntro ? (
+            <IntroScreen
+              key="intro"
+              onStart={() => setShowIntro(false)}
+              onLogin={() => {
+                setShowIntro(false);
+                setShowLogin(true);
+              }}
+            />
+          ) : (
+            noOverlay && (
               <RegistrationForm
+                key="register"
+                onBack={() => setShowIntro(true)}
                 onLoginClick={() => setShowLogin(true)}
                 onOtpSent={(data) => {
                   setRegistrationData(data);
                   setShowOtpScreen(true);
                 }}
               />
-            )}
+            )
+          )}
         </AnimatePresence>
       </div>
+
       <Script
         id="razorpay-checkout-js"
         src="https://checkout.razorpay.com/v1/checkout.js"
