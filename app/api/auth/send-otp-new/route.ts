@@ -1,6 +1,7 @@
 import { exec } from "@/lib/server/db";
 import { isTestIdentifier } from "@/lib/server/testAuth";
 import { handle, json, readJson } from "@/lib/server/http";
+import { sendWhatsappOtp, whatsappOtpConfigured } from "@/lib/server/whatsapp";
 
 export const POST = handle(async (req) => {
   const { mobile_number } = await readJson(req);
@@ -16,6 +17,14 @@ export const POST = handle(async (req) => {
     otp,
     expiresAt,
   ]);
-  console.log("OTP (DEV):", otp); // integrate SMS provider here
+  if (whatsappOtpConfigured()) {
+    try {
+      await sendWhatsappOtp(mobile_number, otp);
+    } catch {
+      return json({ message: "OTP भेजा नहीं जा सका, कृपया दोबारा प्रयास करें" }, 502);
+    }
+  } else {
+    console.log("OTP (DEV, WhatsApp not configured):", otp);
+  }
   return json({ message: "OTP sent successfully" });
 });
