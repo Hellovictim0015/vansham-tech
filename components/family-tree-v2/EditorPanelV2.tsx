@@ -2,8 +2,9 @@
 
 import React, { useState } from "react";
 import { useFamilyTreeV2Store } from "@/hooks/useFamilyTreeV2Store";
-import { useAddChild, useAddSpouse } from "@/hooks/api/useFamilyTree";
-import { TreeMember } from "@/types/familyTreeV2";
+import { useAddChild, useAddSpouse, useUpdateMarriage } from "@/hooks/api/useFamilyTree";
+import { SpouseRelation, TreeMember } from "@/types/familyTreeV2";
+import { marriageOrdinal, marriagesOf } from "@/lib/marriages";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,9 +16,10 @@ import { Card, CardTitle, CardDescription } from "@/components/ui/card";
 
 interface EditorPanelV2Props {
   members: TreeMember[];
+  spouses: SpouseRelation[];
 }
 
-export function EditorPanelV2({ members }: EditorPanelV2Props) {
+export function EditorPanelV2({ members, spouses }: EditorPanelV2Props) {
   const { selectedMemberId, selectMember } = useFamilyTreeV2Store();
 
   const member = selectedMemberId
@@ -39,19 +41,28 @@ export function EditorPanelV2({ members }: EditorPanelV2Props) {
   }
 
   return (
-    <EditorForm key={member.id} member={member} selectMember={selectMember} />
+    <EditorForm key={member.id} member={member} members={members} spouses={spouses} selectMember={selectMember} />
   );
 }
 
 function EditorForm({
   member,
+  members,
+  spouses,
   selectMember,
 }: {
   member: TreeMember;
+  members: TreeMember[];
+  spouses: SpouseRelation[];
   selectMember: (id: number | null) => void;
 }) {
   const addChildMutation = useAddChild();
   const addSpouseMutation = useAddSpouse();
+  const updateMarriage = useUpdateMarriage();
+  const marriages = marriagesOf(member.id, members, spouses);
+  const [childOther, setChildOther] = useState<number | "">("");
+  const effectiveOther: number | "" = childOther !== "" ? childOther : marriages.length === 1 ? marriages[0].spouse.id : "";
+  const needsPick = marriages.length >= 2 && effectiveOther === "";
 
   const [childName, setChildName] = useState("");
   const [childGender, setChildGender] = useState<"male" | "female">("male");
@@ -64,9 +75,10 @@ function EditorForm({
   const [showProfile, setShowProfile] = useState(false);
 
   const handleAddChild = async () => {
-    if (!childName.trim()) return;
+    if (!childName.trim() || needsPick) return;
     await addChildMutation.mutateAsync({
       parent_id: member.id,
+      other_parent_id: effectiveOther === "" ? null : effectiveOther,
       full_name: childName.trim(),
       gender: childGender,
     });
@@ -172,6 +184,61 @@ function EditorForm({
 
         <Separator />
 
+        {/* Marriages — one person can have more than one */}
+        {marriages.length > 0 && (
+          <>
+            <section className="space-y-3">
+              <div className="flex items-center gap-2 text-rose-600">
+                <Heart className="h-4 w-4" />
+                <h3 className="text-xs font-bold uppercase tracking-widest">
+                  विवाह ({marriages.length})
+                </h3>
+              </div>
+              <ul className="space-y-2">
+                {marriages.map((mr) => {
+                  const kids = members.filter(
+                    (c) =>
+                      c.role !== "SPOUSE" &&
+                      ((c.parent_id === member.id && c.other_parent_id === mr.spouse.id) ||
+                        (c.parent_id === mr.spouse.id && c.other_parent_id === member.id)),
+                  ).length;
+                  const former = mr.status === "former";
+                  return (
+                    <li
+                      key={mr.spouse.id}
+                      className="flex items-center justify-between gap-2 rounded-lg border border-gold-dark/35 bg-parchment p-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-bold text-ink">{mr.spouse.full_name}</p>
+                        <p className="text-[11px] font-semibold text-[#6B4A2E]">
+                          {marriageOrdinal(mr.order)} · {former ? "पूर्व" : "वर्तमान"}
+                          {kids > 0 ? ` · ${kids} संतान` : ""}
+                        </p>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={updateMarriage.isPending}
+                        onClick={() =>
+                          updateMarriage.mutate({
+                            member_id: member.id,
+                            spouse_id: mr.spouse.id,
+                            status: former ? "current" : "former",
+                          })
+                        }
+                        className="shrink-0 border-gold-dark/40 text-xs text-maroon"
+                      >
+                        {former ? "वर्तमान करें" : "पूर्व करें"}
+                      </Button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+            <Separator />
+          </>
+        )}
+
         {/* Add Child Section — available to all members */}
         <section className="space-y-4">
           <div className="flex items-center gap-2 text-sky-600">
@@ -181,6 +248,25 @@ function EditorForm({
             </h3>
           </div>
           <div className="space-y-3">
+            {marriages.length > 0 && (
+              <div className="space-y-2">
+                <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
+                  दूसरे अभिभावक
+                </Label>
+                <select
+                  value={effectiveOther}
+                  onChange={(e) => setChildOther(e.target.value === "" ? "" : Number(e.target.value))}
+                  className="w-full rounded-md border border-gold-dark/35 bg-white px-3 py-2 text-sm"
+                >
+                  {marriages.length >= 2 ? <option value="">— चुनिए —</option> : <option value="">अज्ञात / एकल</option>}
+                  {marriages.map((mr) => (
+                    <option key={mr.spouse.id} value={mr.spouse.id}>
+                      {mr.spouse.full_name} ({marriageOrdinal(mr.order)})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
             <div className="space-y-2">
               <Label className="text-[11px] font-bold text-[#6B4A2E] uppercase">
                 Child&apos;s Full Name
@@ -217,7 +303,7 @@ function EditorForm({
             </div>
             <Button
               onClick={handleAddChild}
-              disabled={!childName.trim() || addChildMutation.isPending}
+              disabled={!childName.trim() || needsPick || addChildMutation.isPending}
               className="w-full bg-sky-600 hover:bg-sky-700 font-bold h-11"
             >
               {addChildMutation.isPending ? (
@@ -238,7 +324,7 @@ function EditorForm({
             <div className="flex items-center gap-2 text-rose-600">
               <Heart className="h-4 w-4" />
               <h3 className="text-xs font-bold uppercase tracking-widest">
-                Add Spouse
+                {marriages.length > 0 ? `Add Another Spouse (${marriageOrdinal(marriages.length + 1)})` : "Add Spouse"}
               </h3>
             </div>
             <div className="space-y-3">

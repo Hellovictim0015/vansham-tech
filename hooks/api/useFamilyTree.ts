@@ -5,6 +5,7 @@ import {
   AddRootMemberRequest,
   AddChildRequest,
   AddSpouseRequest,
+  UpdateMarriageRequest,
 } from "@/types/familyTreeV2";
 import { toast } from "sonner";
 
@@ -113,6 +114,21 @@ export const useAddSpouse = () => {
         error.message ||
         "Failed to add spouse.";
       toast.error(message);
+    },
+  });
+};
+
+// Mutation: mark a marriage current / former
+export const useUpdateMarriage = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (data: UpdateMarriageRequest) => familyTreeService.updateMarriage(data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["treeMembers"] });
+      toast.success("विवाह की स्थिति बदल दी गई।");
+    },
+    onError: (error: any) => {
+      toast.error(error.response?.data?.message || error.message || "बदलाव नहीं हो सका।");
     },
   });
 };

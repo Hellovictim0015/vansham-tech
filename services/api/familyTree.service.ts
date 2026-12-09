@@ -10,6 +10,7 @@ import {
   AddChildResponse,
   AddSpouseRequest,
   AddSpouseResponse,
+  UpdateMarriageRequest,
 } from "@/types/familyTreeV2";
 
 export const familyTreeService = {
@@ -60,6 +61,12 @@ export const familyTreeService = {
       "/family/member/spouse",
       data,
     );
+    return response.data;
+  },
+
+  // Mark a marriage current / former
+  updateMarriage: async (data: UpdateMarriageRequest): Promise<{ message: string }> => {
+    const response = await apiClient.patch<{ message: string }>("/family/member/spouse", data);
     return response.data;
   },
 };

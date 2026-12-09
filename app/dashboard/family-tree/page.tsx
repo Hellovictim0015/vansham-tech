@@ -18,7 +18,7 @@ import FamilyNodeV2 from "@/components/family-tree-v2/FamilyNodeV2";
 import BeamEdge from "@/components/family-tree-v2/BeamEdge";
 import { TreeView } from "@/components/family-tree-v2/TreeView";
 import { AddNewMemberModal } from "@/components/family-tree-v2/AddNewMemberModal";
-import { EditorPanelV2 } from "@/components/family-tree-v2/EditorPanelV2";
+import { MemberDetailsModal } from "@/components/family-tree-v2/MemberDetailsModal";
 import { CreateTreeDialog } from "@/components/family-tree-v2/CreateTreeDialog";
 import {
   RefreshCw,
@@ -63,7 +63,7 @@ const EmptyState = ({
 
 const FamilyTreeContent = () => {
   const t = useT();
-  const { nodes, edges, onNodesChange, onEdgesChange, onConnect, selectedMemberId, selectMember, setTreeData } =
+  const { nodes, edges, onNodesChange, onEdgesChange, onConnect, selectedMemberId, selectMember, setTreeData, addFor, openAdd, closeAdd } =
     useFamilyTreeV2Store();
 
   const { data: treesData, isLoading: treesLoading } = useTrees();
@@ -86,7 +86,6 @@ const FamilyTreeContent = () => {
   }, [treeData, setTreeData]);
 
   const isLoading = treesLoading || membersLoading;
-  const isEditorOpen = !!selectedMemberId;
 
   if (!treesLoading && !hasTrees) {
     return (
@@ -139,7 +138,7 @@ const FamilyTreeContent = () => {
       <div
         className={cn(
           "relative h-full min-h-[400px] w-full transition-all duration-500",
-          isEditorOpen ? "md:w-[68%]" : "w-full",
+          "w-full",
         )}
       >
         {/* header bar */}
@@ -237,23 +236,27 @@ const FamilyTreeContent = () => {
         )}
       </div>
 
-      {isEditorOpen && (
-        <div
-          className={cn(
-            "z-20 shadow-2xl transition-all duration-500",
-            "fixed inset-0 md:static md:inset-auto",
-            "w-full md:w-[32%]",
-          )}
-        >
-          <EditorPanelV2 members={treeData?.members || []} />
-        </div>
+      {selectedMemberId && !addFor && (
+        <MemberDetailsModal
+          memberId={selectedMemberId}
+          members={treeData?.members || []}
+          spouses={treeData?.spouses || []}
+          onClose={() => selectMember(null)}
+          onSelect={(id) => selectMember(id)}
+          onAdd={(id, relation) => openAdd(id, relation)}
+        />
       )}
 
-      {showAdd && (
+      {(showAdd || addFor) && (
         <AddNewMemberModal
           members={treeData?.members || []}
-          defaultMemberId={selectedMemberId}
-          onClose={() => setShowAdd(false)}
+          spouses={treeData?.spouses || []}
+          defaultMemberId={addFor?.memberId ?? selectedMemberId}
+          defaultRelation={addFor?.relation ?? "child"}
+          onClose={() => {
+            setShowAdd(false);
+            closeAdd();
+          }}
         />
       )}
     </div>

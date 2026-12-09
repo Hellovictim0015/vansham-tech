@@ -66,7 +66,7 @@ export default function DashboardLayout({
             className="absolute inset-0 bg-[#1C090C]/70"
             onClick={() => setOpen(false)}
           />
-          <div className="vs-rise absolute left-0 top-0 max-h-full overflow-y-auto">
+          <div className="vs-rise absolute left-0 top-0 max-h-full overflow-y-auto px-5 pt-16 pb-6">
             <AppSidebar onNavigate={() => setOpen(false)} />
           </div>
         </div>

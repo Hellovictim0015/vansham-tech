@@ -9,9 +9,9 @@ import { Badge } from "@/components/ui/badge";
 interface MemberCardProps {
   name: string;
   relation?: string;
-  birthYear: string;
+  birthYear?: string;
   deathYear?: string;
-  profession: string;
+  profession?: string;
   imageUrl?: string;
   gender: "male" | "female" | "other";
   onAction?: () => void;
@@ -19,6 +19,7 @@ interface MemberCardProps {
 
 export default function MemberCard({
   name,
+  relation,
   birthYear,
   deathYear,
   profession,
@@ -41,12 +42,14 @@ export default function MemberCard({
       className="group relative bg-parchment-light rounded-xl p-6 border-[1.5px] border-gold-dark shadow-[0_8px_18px_rgba(60,30,10,.12)] hover:shadow-[0_14px_26px_rgba(60,30,10,.22)] transition-all duration-300"
     >
       {/* Top Action */}
-      <button
-        onClick={onAction}
-        className="absolute top-4 right-4 text-muted-foreground hover:text-accent p-2 rounded-xl hover:bg-muted transition-all"
-      >
-        <Repeat className="w-4 h-4" />
-      </button>
+      {onAction && (
+        <button
+          onClick={onAction}
+          className="absolute top-4 right-4 text-muted-foreground hover:text-accent p-2 rounded-xl hover:bg-muted transition-all"
+        >
+          <Repeat className="w-4 h-4" />
+        </button>
+      )}
 
       <div className="flex flex-col items-center text-center">
         {/* Profile Avatar Frame */}
@@ -73,17 +76,19 @@ export default function MemberCard({
         </h3>
 
         <div className="flex flex-col items-center gap-1.5">
-          <div className="flex items-center gap-2">
+          {birthYear && (
             <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
               {birthYear} {deathYear ? `— ${deathYear}` : ""}
             </span>
-          </div>
-          <Badge
-            variant="outline"
-            className="text-[9px] font-bold uppercase tracking-[0.15em] border-primary/10 text-primary/60 px-2 py-0"
-          >
-            {profession}
-          </Badge>
+          )}
+          {(relation || profession) && (
+            <Badge
+              variant="outline"
+              className="max-w-full whitespace-normal px-2 py-0.5 text-center text-[11px] font-semibold leading-snug tracking-normal border-primary/15 text-primary/70"
+            >
+              {relation || profession}
+            </Badge>
+          )}
         </div>
       </div>
     </motion.div>

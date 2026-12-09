@@ -1,7 +1,9 @@
 import { query } from "@/lib/server/db";
 import { protect, json } from "@/lib/server/http";
+import { ensureMarriageSchema } from "@/lib/server/schema";
 
 export const GET = protect(async (_req, user) => {
+  await ensureMarriageSchema();
   const trees = await query("SELECT id FROM family_trees WHERE user_id = ? LIMIT 1", [
     user.userId,
   ]);
@@ -11,7 +13,8 @@ export const GET = protect(async (_req, user) => {
   const members = await query("SELECT * FROM family_members WHERE tree_id = ?", [treeId]);
   const spouses = await query(
     `SELECT * FROM family_spouses
-     WHERE member_id IN (SELECT id FROM family_members WHERE tree_id = ?)`,
+     WHERE member_id IN (SELECT id FROM family_members WHERE tree_id = ?)
+     ORDER BY member_id, marriage_order, id`,
     [treeId],
   );
 

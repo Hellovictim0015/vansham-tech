@@ -10,7 +10,10 @@ import {
   Users,
   UserPlus,
 } from "lucide-react";
+import Link from "next/link";
 import MemberCard from "./components/MemberCard";
+import { useTrees, useTreeMembers } from "@/hooks/api/useFamilyTree";
+import { marriagesOf } from "@/lib/marriages";
 import AddMemberForm from "../components/AddMemberForm";
 import InviteModal from "../components/InviteModal";
 import { Button } from "@/components/ui/button";
@@ -18,204 +21,63 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
-// Mock Data
-const MOCK_MEMBERS = [
-  // पीढ़ी 1: पूर्वज
-  {
-    id: 1,
-    name: "Ramesh Sharma",
-    relation: "Great Grandfather",
-    birthYear: "1925",
-    deathYear: "2005",
-    profession: "Agriculturist",
-    gender: "male" as const,
-    generation: "G1",
-    side: "paternal",
-  },
-  {
-    id: 2,
-    name: "Kamla Devi",
-    relation: "Great Grandmother",
-    birthYear: "1930",
-    profession: "Homemaker",
-    gender: "female" as const,
-    generation: "G1",
-    side: "paternal",
-  },
-
-  // पीढ़ी 2: दादा-दादी
-  {
-    id: 3,
-    name: "Rajesh Sharma",
-    relation: "Grandfather",
-    birthYear: "1952",
-    profession: "Railway Engineer",
-    gender: "male" as const,
-    generation: "G2",
-    side: "paternal",
-  },
-  {
-    id: 4,
-    name: "Sunita Sharma",
-    relation: "Grandmother",
-    birthYear: "1956",
-    profession: "Teacher",
-    gender: "female" as const,
-    generation: "G2",
-    side: "paternal",
-  },
-  {
-    id: 10,
-    name: "Suresh Sharma",
-    relation: "Grand-Uncle",
-    birthYear: "1955",
-    profession: "Business Owner",
-    gender: "male" as const,
-    generation: "G2",
-    side: "paternal",
-  },
-  {
-    id: 11,
-    name: "Meena Sharma",
-    relation: "Grand-Aunt",
-    birthYear: "1958",
-    profession: "Homemaker",
-    gender: "female" as const,
-    generation: "G2",
-    side: "paternal",
-  },
-  {
-    id: 12,
-    name: "Priya Verma",
-    relation: "Grand-Aunt",
-    birthYear: "1960",
-    profession: "Artist",
-    gender: "female" as const,
-    generation: "G2",
-    side: "maternal",
-  },
-  {
-    id: 13,
-    name: "Anil Verma",
-    relation: "Grand-Uncle",
-    birthYear: "1958",
-    profession: "Lawyer",
-    gender: "male" as const,
-    generation: "G2",
-    side: "maternal",
-  },
-
-  // पीढ़ी 3: माता-पिता / Uncles
-  {
-    id: 5,
-    name: "Aman Sharma",
-    relation: "Father",
-    birthYear: "1980",
-    profession: "Architect",
-    gender: "male" as const,
-    generation: "G3",
-    side: "paternal",
-  },
-  {
-    id: 6,
-    name: "Shweta Sharma",
-    relation: "Aunt",
-    birthYear: "1984",
-    profession: "Software Dev",
-    gender: "female" as const,
-    generation: "G3",
-    side: "paternal",
-  },
-  {
-    id: 14,
-    name: "Vikram Sharma",
-    relation: "Cousin (G3)",
-    birthYear: "1982",
-    profession: "Entrepreneur",
-    gender: "male" as const,
-    generation: "G3",
-    side: "paternal",
-  },
-  {
-    id: 15,
-    name: "Ananya Sharma",
-    relation: "Cousin (G3)",
-    birthYear: "1985",
-    profession: "Chef",
-    gender: "female" as const,
-    generation: "G3",
-    side: "paternal",
-  },
-  {
-    id: 16,
-    name: "Ishan Verma",
-    relation: "Cousin (G3)",
-    birthYear: "1988",
-    profession: "Marketing Head",
-    gender: "male" as const,
-    generation: "G3",
-    side: "maternal",
-  },
-
-  // पीढ़ी 4: वर्तमान Generation
-  {
-    id: 7,
-    name: "Kabir Sharma",
-    relation: "Me",
-    birthYear: "2010",
-    profession: "Student",
-    gender: "male" as const,
-    generation: "G4",
-    side: "paternal",
-  },
-  {
-    id: 8,
-    name: "Myra Sharma",
-    relation: "Sister",
-    birthYear: "2014",
-    profession: "Student",
-    gender: "female" as const,
-    generation: "G4",
-    side: "paternal",
-  },
-  {
-    id: 17,
-    name: "Reyansh Sharma",
-    relation: "Cousin (G4)",
-    birthYear: "2016",
-    profession: "Student",
-    gender: "male" as const,
-    generation: "G4",
-    side: "paternal",
-  },
-];
-
-const GENERATIONS = [
-  { id: "all", label: "सभी अभिलेख" },
-  { id: "G1", label: "पीढ़ी 1: पूर्वज" },
-  { id: "G2", label: "पीढ़ी 2: दादा-दादी" },
-  { id: "G3", label: "पीढ़ी 3: माता-पिता" },
-  { id: "G4", label: "पीढ़ी 4: वर्तमान" },
-];
 
 export default function MembersPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const [activeFilter, setActiveFilter] = useState<
-    "all" | "paternal" | "maternal"
-  >("all");
+  const [activeFilter, setActiveFilter] = useState<"all" | "descendant" | "spouse">("all");
   const [activeGeneration, setActiveGeneration] = useState("all");
   const [showAddMember, setShowAddMember] = useState(false);
   const [showInvite, setShowInvite] = useState(false);
 
-  const filteredMembers = MOCK_MEMBERS.filter((member) => {
-    const matchesSearch =
-      member.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      member.relation.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFilter =
-      activeFilter === "all" || member.side === activeFilter;
-    const matchesGeneration =
-      activeGeneration === "all" || member.generation === activeGeneration;
+  const { data: treesData, isLoading: treesLoading } = useTrees();
+  const hasTree = !!treesData?.data && treesData.data.length > 0;
+  const { data: treeData, isLoading: membersLoading } = useTreeMembers(hasTree);
+  const loading = treesLoading || (hasTree && membersLoading);
 
+  // Real members of this user's family tree
+  const allMembers = React.useMemo(() => {
+    const members = treeData?.members ?? [];
+    const spouses = treeData?.spouses ?? [];
+    const nameOf = (id: number | null | undefined) => members.find((m) => m.id === id)?.full_name;
+    return members.map((m) => {
+      let relation = "परिवार सदस्य";
+      if (m.role === "ROOT") relation = "मूल पुरुष / स्त्री";
+      else if (m.role === "SPOUSE") {
+        const partner = spouses.find((r) => r.spouse_id === m.id);
+        const pn = nameOf(partner?.member_id);
+        const order = partner ? marriagesOf(partner.member_id, members, spouses).find((e) => e.spouse.id === m.id)?.order : undefined;
+        relation = pn ? `${pn} की ${order && order > 1 ? `${["पहली", "दूसरी", "तीसरी", "चौथी"][order - 1] ?? `${order}वीं`} ` : ""}${m.gender?.toLowerCase() === "male" ? "पति" : "पत्नी"}` : "जीवनसाथी";
+      } else {
+        const parent = nameOf(m.parent_id);
+        const other = nameOf(m.other_parent_id);
+        relation = parent ? `${parent}${other ? ` व ${other}` : ""} की संतान` : "परिवार सदस्य";
+      }
+      const g = (m.gender || "").toLowerCase();
+      return {
+        id: m.id,
+        name: m.full_name,
+        relation,
+        role: m.role,
+        level: m.level,
+        gender: (g === "male" || g === "female" ? g : "other") as "male" | "female" | "other",
+      };
+    });
+  }, [treeData]);
+
+  const generations = React.useMemo(
+    () => Array.from(new Set(allMembers.map((m) => m.level))).sort((a, b) => a - b),
+    [allMembers],
+  );
+
+  const filteredMembers = allMembers.filter((member) => {
+    const q = searchQuery.toLowerCase();
+    const matchesSearch =
+      member.name.toLowerCase().includes(q) || member.relation.toLowerCase().includes(q);
+    const matchesFilter =
+      activeFilter === "all" ||
+      (activeFilter === "spouse" ? member.role === "SPOUSE" : member.role !== "SPOUSE");
+    const matchesGeneration =
+      activeGeneration === "all" || String(member.level) === activeGeneration;
     return matchesSearch && matchesFilter && matchesGeneration;
   });
 
@@ -235,7 +97,7 @@ export default function MembersPage() {
               परिवार के सदस्य
             </h1>
             <p className="text-muted-foreground text-sm font-medium">
-              पीढ़ियों में {MOCK_MEMBERS.length} परिजनों का अभिलेख।
+              पीढ़ियों में {allMembers.length} परिजनों का अभिलेख।
             </p>
           </div>
 
@@ -273,7 +135,7 @@ export default function MembersPage() {
 
           <div className="flex items-center gap-4 w-full lg:w-auto overflow-x-auto pb-1 scrollbar-hide">
             <div className="flex bg-muted/50 p-1.5 rounded-lg border border-border/50 shadow-inner">
-              {(["all", "paternal", "maternal"] as const).map((filter) => (
+              {(["all", "descendant", "spouse"] as const).map((filter) => (
                 <Button
                   key={filter}
                   variant={activeFilter === filter ? "secondary" : "ghost"}
@@ -285,7 +147,7 @@ export default function MembersPage() {
                       : "text-muted-foreground hover:text-primary"
                   }`}
                 >
-                  {{ all: "सभी", paternal: "पितृ पक्ष", maternal: "मातृ पक्ष" }[filter]}
+                  {{ all: "सभी", descendant: "वंशज", spouse: "जीवनसाथी" }[filter]}
                 </Button>
               ))}
             </div>
@@ -294,7 +156,7 @@ export default function MembersPage() {
 
         {/* Generation Selection */}
         <div className="flex items-center gap-3 overflow-x-auto pb-4 scrollbar-hide">
-          {GENERATIONS.map((gen) => (
+          {[{ id: "all", label: "सभी अभिलेख" }, ...generations.map((lv) => ({ id: String(lv), label: `पीढ़ी ${lv}` }))].map((gen) => (
             <Button
               key={gen.id}
               variant={activeGeneration === gen.id ? "default" : "outline"}
@@ -321,15 +183,33 @@ export default function MembersPage() {
           {filteredMembers.map((member) => (
             <MemberCard
               key={member.id}
-              {...member}
-              onAction={() => console.log("Action clicked", member.id)}
+              name={member.name}
+              relation={member.relation}
+              gender={member.gender}
             />
           ))}
         </motion.div>
       </AnimatePresence>
 
-      {/* Empty State */}
-      {filteredMembers.length === 0 && (
+      {loading && (
+        <p className="py-20 text-center font-semibold text-[#6B4A2E]">सदस्य लाए जा रहे हैं…</p>
+      )}
+
+      {!loading && allMembers.length === 0 && (
+        <div className="flex flex-col items-center justify-center rounded-[3rem] border border-dashed border-border/60 bg-muted/10 py-28 text-center">
+          <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border bg-parchment-light shadow-xl">
+            <Users className="h-8 w-8 text-primary/30" />
+          </div>
+          <h3 className="mb-2 font-display text-2xl text-maroon">अभी कोई सदस्य नहीं है</h3>
+          <p className="mb-5 max-w-xs text-sm font-medium text-muted-foreground">
+            वंश वृक्ष में सदस्य जोड़ते ही वे यहाँ दिखने लगेंगे।
+          </p>
+          <Link href="/dashboard/family-tree" className="vs-btn">वंश वृक्ष खोलिए</Link>
+        </div>
+      )}
+
+      {/* Empty State (filters matched nothing) */}
+      {!loading && allMembers.length > 0 && filteredMembers.length === 0 && (
         <div className="flex flex-col items-center justify-center py-32 text-center bg-muted/10 rounded-[3rem] border border-dashed border-border/60">
           <div className="w-20 h-20 bg-parchment-light rounded-full flex items-center justify-center shadow-xl border mb-6">
             <Users className="w-8 h-8 text-primary/20" />

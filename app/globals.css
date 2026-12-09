@@ -396,9 +396,13 @@
     transform: rotate(10deg) skewX(6deg);
   }
 }
+/* smaller kalash + cloth on phones (kept visible, just scaled down) */
 @media (max-width: 760px) {
-  .fin {
-    display: none;
+  .vs-roller:not(.sm) .vs-roller-cap > span {
+    transform: scale(0.62) !important;
+  }
+  .vs-roller.sm .vs-roller-cap > span {
+    transform: scale(0.62) !important;
   }
 }
 

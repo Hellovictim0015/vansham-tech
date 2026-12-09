@@ -18,10 +18,14 @@ interface FamilyTreeV2State {
   nodes: V2LayoutNode[];
   edges: V2LayoutEdge[];
   selectedMemberId: number | null;
+  /** Set by the "+" buttons on a person: open the add-member popup for them. */
+  addFor: { memberId: number; relation: "child" | "spouse" } | null;
 
   // Actions
   setTreeData: (members: TreeMember[], spouses: SpouseRelation[]) => void;
   selectMember: (id: number | null) => void;
+  openAdd: (memberId: number, relation: "child" | "spouse") => void;
+  closeAdd: () => void;
 
   // ReactFlow handlers
   onNodesChange: (changes: NodeChange<V2LayoutNode>[]) => void;
@@ -33,6 +37,7 @@ export const useFamilyTreeV2Store = create<FamilyTreeV2State>((set, get) => ({
   nodes: [],
   edges: [],
   selectedMemberId: null,
+  addFor: null,
 
   setTreeData: (members, spouses) => {
     const { nodes, edges } = calculateV2Layout(members, spouses);
@@ -40,6 +45,8 @@ export const useFamilyTreeV2Store = create<FamilyTreeV2State>((set, get) => ({
   },
 
   selectMember: (id) => set({ selectedMemberId: id }),
+  openAdd: (memberId, relation) => set({ addFor: { memberId, relation } }),
+  closeAdd: () => set({ addFor: null }),
 
   onNodesChange: (changes) => {
     set({ nodes: applyNodeChanges(changes, get().nodes) });
