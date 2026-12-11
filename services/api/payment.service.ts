@@ -30,13 +30,10 @@ export interface VerifyPaymentResponse {
 }
 
 export const paymentService = {
-  createOrder: async (
-    amount: number,
-    currency: string = "INR",
-  ): Promise<CreateOrderResponse> => {
+  /** The price is decided by the server from the chosen plan. */
+  createOrder: async (planId: number): Promise<CreateOrderResponse> => {
     const response = await apiClient.post<any>("/payment/create-order", {
-      amount,
-      currency,
+      plan_id: planId,
     });
     const result = response.data.data || response.data;
 

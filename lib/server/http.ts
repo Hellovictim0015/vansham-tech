@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import jwt from "jsonwebtoken";
+import { isBlocked } from "@/lib/server/blocklist";
 
 export const json = (body: unknown, status = 200) =>
   NextResponse.json(body, { status });
@@ -43,6 +44,11 @@ export function protect(handler: Handler) {
       );
     }
     try {
+      if (await isBlocked(user.userId ?? user.id))
+        return NextResponse.json(
+          { message: "आपका खाता रोक दिया गया है। सहायता के लिए एडमिन से संपर्क कीजिए।", blocked: true },
+          { status: 403 },
+        );
       return await handler(req, user);
     } catch (err) {
       console.error(`[${req.method} ${req.nextUrl.pathname}]`, err);
@@ -75,4 +81,33 @@ export async function readJson(req: NextRequest) {
   } catch {
     return {};
   }
+}
+
+/** Like `protect`, for dynamic routes: the handler also receives the route params. */
+export function protectWith<P>(
+  handler: (req: NextRequest, user: AuthPayload, params: P) => Promise<Response>,
+) {
+  return async (req: NextRequest, ctx: { params: Promise<P> }) => {
+    const user = authenticate(req);
+    if (!user) {
+      return NextResponse.json(
+        { message: "Unauthorized: invalid or missing token" },
+        { status: 401 },
+      );
+    }
+    try {
+      if (await isBlocked(user.userId ?? user.id))
+        return NextResponse.json(
+          { message: "आपका खाता रोक दिया गया है। सहायता के लिए एडमिन से संपर्क कीजिए।", blocked: true },
+          { status: 403 },
+        );
+      return await handler(req, user, await ctx.params);
+    } catch (err) {
+      console.error(`[${req.method} ${req.nextUrl.pathname}]`, err);
+      return NextResponse.json(
+        { success: false, message: "Internal server error" },
+        { status: 500 },
+      );
+    }
+  };
 }

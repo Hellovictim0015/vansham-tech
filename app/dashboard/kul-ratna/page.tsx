@@ -11,8 +11,21 @@ import {
   User,
   X,
   Sparkles,
+  Pencil,
+  Trash2,
+  Check,
+  Clock,
+  ShieldCheck,
+  FileText,
 } from "lucide-react";
-import { useKulRatnas, useAddKulRatna } from "@/hooks/api/useKulRatna";
+import {
+  useKulRatnas,
+  useAddKulRatna,
+  useUpdateKulRatna,
+  useDeleteKulRatna,
+  useReviewKulRatna,
+} from "@/hooks/api/useKulRatna";
+import type { KulRatna } from "@/services/api/kulRatna.service";
 import { useTreeMembers } from "@/hooks/api/useFamilyTree";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,10 +47,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import RequestBiopicDialog from "./components/RequestBiopicDialog";
+import GenerateDocModal, { useKulDocRequests } from "./components/GenerateDocModal";
+import { formatDuration } from "@/lib/plans";
 
 export default function KulRatnaPage() {
   const { data: kulRatnas, isLoading } = useKulRatnas();
   const [showAdd, setShowAdd] = useState(false);
+  const [showGen, setShowGen] = useState(false);
+  const { data: docReqs } = useKulDocRequests();
+  const [editing, setEditing] = useState<KulRatna | null>(null);
+  const [tab, setTab] = useState<"all" | "waiting">("all");
+  const review = useReviewKulRatna();
+  const del = useDeleteKulRatna();
+  const isOwner = kulRatnas?.[0]?.is_owner ?? false;
+  const needsReview = (k: KulRatna) => k.status === "pending" || !!k.pending_action;
+  const waitingCount = (kulRatnas ?? []).filter(needsReview).length;
+  const shown = (kulRatnas ?? []).filter((k) => tab === "all" || needsReview(k));
   const [biopicMember, setBiopicMember] = useState<{ id: number; name: string } | null>(null);
 
   return (
@@ -71,6 +96,14 @@ export default function KulRatnaPage() {
             </p>
           </div>
 
+          <div className="flex w-full flex-col gap-3 md:w-auto">
+          <Button
+            onClick={() => setShowGen(true)}
+            className="bg-gold hover:bg-gold-light text-maroon-deep font-bold h-12 md:h-14 px-5 md:px-8 rounded-lg shadow-lg text-sm md:text-base w-full md:w-auto"
+          >
+            <FileText className="w-5 h-5 mr-2" />
+            जनरेट डॉक्यूमेंट
+          </Button>
           <Button
             onClick={() => setShowAdd(true)}
             className="bg-parchment-light/20 hover:bg-parchment-light/30 backdrop-blur-sm border border-parchment-light/30 text-white font-bold h-12 md:h-14 px-5 md:px-8 rounded-lg shadow-lg text-sm md:text-base transition-all hover:scale-[1.02] w-full md:w-auto"
@@ -78,8 +111,48 @@ export default function KulRatnaPage() {
             <Plus className="w-5 h-5 mr-2" />
             कुल रत्न जोड़िए
           </Button>
+          </div>
         </div>
       </div>
+
+      {/* my document requests */}
+      {docReqs && docReqs.length > 0 && (
+        <div className="rounded-lg border border-gold-dark/40 bg-parchment-light p-4">
+          <h3 className="mb-2 flex items-center gap-2 font-bold text-ink"><FileText className="w-4 h-4 text-maroon" /> मेरे दस्तावेज़ अनुरोध</h3>
+          <div className="space-y-2">
+            {docReqs.map((r: any) => (
+              <div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-parchment p-3 text-sm">
+                <span className="font-bold text-ink">{r.name} <span className="font-normal text-[#6B4A2E]">· {r.plan_title} ({formatDuration(r.duration_minutes)}) · ₹{r.amount}</span></span>
+                <span className={`rounded px-2 py-0.5 text-xs font-bold text-white ${r.payment_status !== "paid" ? "bg-gray-500" : r.status === "done" ? "bg-green-700" : r.status === "rejected" ? "bg-red-600" : "bg-amber-600"}`}>
+                  {r.payment_status !== "paid" ? "भुगतान अधूरा" : r.status === "done" ? "तैयार" : r.status === "rejected" ? "अस्वीकृत" : "प्रक्रिया में"}
+                </span>
+                {r.admin_note && <span className="w-full text-xs text-[#6B4A2E]">एडमिन का नोट: {r.admin_note}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* who am I + approval tabs */}
+      {kulRatnas && kulRatnas.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-sm text-[#6B4A2E]">
+            <ShieldCheck className="w-4 h-4 text-maroon" />
+            {isOwner
+              ? "आप इस वृक्ष के एडमिन हैं — सदस्यों के अनुरोध आपकी मंज़ूरी से लागू होते हैं।"
+              : "आपके जोड़े, बदले या हटाए गए कुल रत्न एडमिन की मंज़ूरी के बाद ही लागू होते हैं।"}
+          </div>
+          <div className="flex gap-2">
+            <Button size="sm" variant={tab === "all" ? "default" : "outline"} onClick={() => setTab("all")} className="rounded-full">
+              सभी ({kulRatnas.length})
+            </Button>
+            <Button size="sm" variant={tab === "waiting" ? "default" : "outline"} onClick={() => setTab("waiting")} className="rounded-full">
+              <Clock className="w-3.5 h-3.5 mr-1" />
+              {isOwner ? "मंज़ूरी बाकी" : "मंज़ूरी के इंतज़ार में"} ({waitingCount})
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Content */}
       {isLoading ? (
@@ -90,7 +163,10 @@ export default function KulRatnaPage() {
         <EmptyState onAdd={() => setShowAdd(true)} />
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {kulRatnas.map((kr, index) => (
+          {shown.length === 0 && (
+            <p className="col-span-full text-center text-[#6B4A2E] py-10">कोई अनुरोध बाकी नहीं है।</p>
+          )}
+          {shown.map((kr, index) => (
             <motion.div
               key={kr.id}
               initial={{ opacity: 0, y: 20 }}
@@ -137,6 +213,52 @@ export default function KulRatnaPage() {
                   </div>
                 </div>
 
+                <StatusStrip kr={kr} />
+
+                {isOwner && needsReview(kr) && (
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      disabled={review.isPending}
+                      onClick={() => review.mutate({ id: kr.id, decision: "approve" })}
+                      className="flex-1 bg-green-700 hover:bg-green-800 text-white rounded-lg"
+                    >
+                      <Check className="w-4 h-4 mr-1" /> मंज़ूर करें
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={review.isPending}
+                      onClick={() => {
+                        const note = window.prompt("अस्वीकार का कारण (वैकल्पिक)") ?? undefined;
+                        review.mutate({ id: kr.id, decision: "reject", note });
+                      }}
+                      className="flex-1 border-red-300 text-red-700 hover:bg-red-50 rounded-lg"
+                    >
+                      <X className="w-4 h-4 mr-1" /> अस्वीकार
+                    </Button>
+                  </div>
+                )}
+
+                {kr.can_modify && (
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => setEditing(kr)} className="flex-1 rounded-lg border-gold-dark/35 text-maroon">
+                      <Pencil className="w-3.5 h-3.5 mr-1" /> बदलिए
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={del.isPending || kr.pending_action === "delete"}
+                      onClick={() => {
+                        if (window.confirm(isOwner || kr.status !== "approved" ? "यह कुल रत्न हटाना है?" : "हटाने का अनुरोध एडमिन को भेजें?")) del.mutate(kr.id);
+                      }}
+                      className="flex-1 rounded-lg border-red-300 text-red-700 hover:bg-red-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-1" /> हटाइए
+                    </Button>
+                  </div>
+                )}
+
                 <Button
                   onClick={() => setBiopicMember({ id: kr.member_id, name: kr.full_name })}
                   variant="outline"
@@ -151,8 +273,13 @@ export default function KulRatnaPage() {
         </div>
       )}
 
+      {showGen && <GenerateDocModal onClose={() => setShowGen(false)} />}
+
       {/* Add Dialog */}
       <AddKulRatnaDialog isOpen={showAdd} onClose={() => setShowAdd(false)} />
+      {editing && (
+        <AddKulRatnaDialog key={editing.id} isOpen editing={editing} onClose={() => setEditing(null)} />
+      )}
 
       {/* Biopic Dialog */}
       {biopicMember && (
@@ -164,6 +291,47 @@ export default function KulRatnaPage() {
         />
       )}
     </motion.div>
+  );
+}
+
+function StatusStrip({ kr }: { kr: KulRatna }) {
+  const box = "rounded-lg border px-3 py-2 text-xs leading-relaxed";
+  if (kr.status === "pending")
+    return (
+      <div className={`${box} bg-amber-50 border-amber-300 text-amber-900`}>
+        <b className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> मंज़ूरी के इंतज़ार में</b>
+        {kr.created_by_name && <span>{kr.created_by_name} ने जोड़ा। </span>}
+        एडमिन के मंज़ूर करने पर ही यह सबको दिखेगा।
+      </div>
+    );
+  if (kr.status === "rejected")
+    return (
+      <div className={`${box} bg-red-50 border-red-300 text-red-800`}>
+        <b>अस्वीकृत</b>{kr.review_note ? ` — ${kr.review_note}` : ""}. बदलकर दोबारा भेज सकते हैं।
+      </div>
+    );
+  if (kr.pending_action === "update")
+    return (
+      <div className={`${box} bg-amber-50 border-amber-300 text-amber-900`}>
+        <b className="flex items-center gap-1"><Clock className="w-3.5 h-3.5" /> बदलाव की मंज़ूरी बाकी</b>
+        {kr.created_by_name && <span>{kr.created_by_name} का प्रस्ताव: </span>}
+        “{kr.pending_title}” — {kr.pending_description}
+        {kr.pending_member_name && kr.pending_member_id !== kr.member_id ? ` (सदस्य: ${kr.pending_member_name})` : ""}
+      </div>
+    );
+  if (kr.pending_action === "delete")
+    return (
+      <div className={`${box} bg-amber-50 border-amber-300 text-amber-900`}>
+        <b className="flex items-center gap-1"><Trash2 className="w-3.5 h-3.5" /> हटाने की मंज़ूरी बाकी</b>
+        {kr.created_by_name ? `${kr.created_by_name} ने हटाने का अनुरोध किया है।` : "हटाने का अनुरोध आया है।"}
+      </div>
+    );
+  if (kr.review_note)
+    return <div className={`${box} bg-red-50 border-red-300 text-red-800`}>पिछला अनुरोध अस्वीकृत: {kr.review_note}</div>;
+  return (
+    <div className="flex items-center gap-1 text-xs text-green-800 font-semibold">
+      <Check className="w-3.5 h-3.5" /> मंज़ूर{kr.created_by_name ? ` · ${kr.created_by_name} द्वारा जोड़ा` : ""}
+    </div>
   );
 }
 
@@ -193,24 +361,29 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
 function AddKulRatnaDialog({
   isOpen,
   onClose,
+  editing,
 }: {
   isOpen: boolean;
   onClose: () => void;
+  editing?: KulRatna;
 }) {
+  const updateKulRatna = useUpdateKulRatna();
   const { data: treeData } = useTreeMembers();
   const addKulRatna = useAddKulRatna();
 
-  const [memberId, setMemberId] = useState<string>("");
-  const [title, setTitle] = useState("");
-  const [description, setDescription] = useState("");
+  const [memberId, setMemberId] = useState<string>(editing ? String(editing.member_id) : "");
+  const [title, setTitle] = useState(editing?.title ?? "");
+  const [description, setDescription] = useState(editing?.description ?? "");
 
   const handleSubmit = async () => {
     if (!memberId || !title.trim() || !description.trim()) return;
-    await addKulRatna.mutateAsync({
+    const body = {
       member_id: Number(memberId),
       title: title.trim(),
       description: description.trim(),
-    });
+    };
+    if (editing) await updateKulRatna.mutateAsync({ id: editing.id, ...body });
+    else await addKulRatna.mutateAsync(body);
     setMemberId("");
     setTitle("");
     setDescription("");
@@ -223,10 +396,12 @@ function AddKulRatnaDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-lg font-bold">
             <Crown className="h-5 w-5 text-maroon" />
-            कुल रत्न जोड़िए
+            {editing ? "कुल रत्न बदलिए" : "कुल रत्न जोड़िए"}
           </DialogTitle>
           <DialogDescription>
-            परिवार के किसी सदस्य को उनकी उत्कृष्ट उपलब्धि या योगदान के लिए सम्मानित कीजिए।
+            {editing
+              ? "सदस्य के जोड़े गए कुल रत्न में बदलाव कीजिए। एडमिन न हों तो बदलाव मंज़ूरी के बाद लागू होगा।"
+              : "परिवार के किसी सदस्य को उनकी उत्कृष्ट उपलब्धि या योगदान के लिए सम्मानित कीजिए। एडमिन न हों तो यह मंज़ूरी के बाद दिखेगा।"}
           </DialogDescription>
         </DialogHeader>
 
@@ -288,14 +463,15 @@ function AddKulRatnaDialog({
               !memberId ||
               !title.trim() ||
               !description.trim() ||
-              addKulRatna.isPending
+              addKulRatna.isPending ||
+              updateKulRatna.isPending
             }
             className="bg-gradient-to-r from-maroon to-maroon-deep hover:from-maroon-deep hover:to-maroon rounded-xl font-bold"
           >
-            {addKulRatna.isPending && (
+            {(addKulRatna.isPending || updateKulRatna.isPending) && (
               <Loader2 className="h-4 w-4 animate-spin mr-2" />
             )}
-            कुल रत्न जोड़िए
+            {editing ? "सहेजिए" : "कुल रत्न जोड़िए"}
           </Button>
         </DialogFooter>
       </DialogContent>

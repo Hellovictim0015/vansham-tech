@@ -20,3 +20,20 @@ export const useGallery = () => {
     queryFn: () => galleryService.getGallery(),
   });
 };
+
+export const useUpdateGalleryAccess = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...d }: { id: number; visibility: string; member_ids: number[] }) =>
+      galleryService.updateAccess(id, d),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["gallery"] }),
+  });
+};
+
+export const useDeleteGalleryPhoto = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => galleryService.remove(id),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["gallery"] }),
+  });
+};

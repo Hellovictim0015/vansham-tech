@@ -2,12 +2,22 @@
 
 import React, { useState } from "react";
 import { FarmaanModal } from "@/components/vansham/FarmaanModal";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+import { apiClient } from "@/lib/api/client";
+import { payWithRazorpay } from "@/lib/razorpay-client";
+import type { PlanItem } from "@/lib/plans";
 
 interface OrderDnaTestFormProps {
   onClose: () => void;
+  /** the DNA plan chosen on the page — its price is set by the admin */
+  plan: PlanItem;
 }
 
-export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
+export default function OrderDnaTestForm({ onClose, plan }: OrderDnaTestFormProps) {
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     mobile: "",
@@ -18,11 +28,39 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
     collectionMethod: "home",
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log("Form submitted:", formData);
-    // You would typically handle API submission here
-    onClose();
+    setBusy(true);
+    try {
+      const { data } = await apiClient.post("/payment/dna/create-order", {
+        plan_id: plan.id,
+        name: formData.name,
+        mobile: formData.mobile,
+        email: formData.email,
+        address: formData.shippingAddress,
+        city: formData.city,
+        zip: formData.zip,
+        collection_method: formData.collectionMethod === "lab" ? "center" : "home",
+      });
+      const result = await payWithRazorpay({
+        order: { id: data.razorpay_order_id, amount: data.amount * 100, currency: "INR" },
+        description: `डीएनए जाँच — ${data.plan_title}`,
+        name: formData.name,
+        contact: formData.mobile,
+      });
+      if (!result) {
+        toast.info("भुगतान पूरा नहीं हुआ। बुकिंग पक्की नहीं हुई।");
+        return;
+      }
+      await apiClient.post("/payment/confirm", result);
+      toast.success("बुकिंग पक्की हो गई! हमारी टीम जल्द संपर्क करेगी।");
+      qc.invalidateQueries({ queryKey: ["dnaOrders"] });
+      onClose();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || err?.message || "बुकिंग नहीं हो सकी।");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -33,6 +71,7 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
             <h2 className="text-3xl font-display text-[#7a1220] text-center w-full">
               डीएनए जाँच मँगवाइए
             </h2>
+            <span className="sr-only">{plan.title}</span>
             
           </div>
 
@@ -174,11 +213,16 @@ export default function OrderDnaTestForm({ onClose }: OrderDnaTestFormProps) {
             </div>
 
             {/* Submit Button */}
+            <div className="mt-6 flex items-center justify-between rounded-md bg-parchment-deep/50 p-3">
+              <span className="font-bold text-[#7a1220]">{plan.title}</span>
+              <span className="font-display text-2xl text-[#7a1220]">₹{plan.amount.toLocaleString("en-IN")}</span>
+            </div>
             <button
               type="submit"
-              className="w-full py-4 mt-8 vs-btn !w-full text-xl"
+              disabled={busy}
+              className="w-full py-4 mt-4 vs-btn !w-full text-xl"
             >
-              अभी बुक कीजिए
+              {busy && <Loader2 className="size-5 animate-spin" />} भुगतान करके बुक कीजिए
             </button>
           </form>
         </div>

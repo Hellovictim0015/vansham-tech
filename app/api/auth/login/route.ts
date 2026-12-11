@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { query } from "@/lib/server/db";
+import { ensureAdminSchema } from "@/lib/server/schema";
 import { handle, json, readJson, getJwtSecret } from "@/lib/server/http";
 
 export const POST = handle(async (req) => {
@@ -8,10 +9,13 @@ export const POST = handle(async (req) => {
   if (!mobile_number || !password)
     return json({ message: "Mobile number and password are required" }, 400);
 
+  await ensureAdminSchema();
   const users = await query("SELECT * FROM users WHERE mobile_number = ?", [mobile_number]);
   if (users.length === 0) return json({ message: "User not found" }, 400);
 
   const user = users[0];
+  if (Number(user.blocked) === 1)
+    return json({ message: "आपका खाता रोक दिया गया है। सहायता के लिए एडमिन से संपर्क कीजिए।", blocked: true }, 403);
   if (!(await bcrypt.compare(password, user.password)))
     return json({ message: "Invalid password" }, 400);
 

@@ -5,12 +5,18 @@ import { CheckCircle2, Circle, Dna } from "lucide-react";
 import OrderDnaTestForm from "./components/OrderDnaTestForm";
 import { useT } from "@/providers/I18nProvider";
 import { PageHeader, Panel } from "@/components/vansham/PageHeader";
+import { useQuery } from "@tanstack/react-query";
+import { apiClient } from "@/lib/api/client";
+import { usePlans } from "@/lib/plans";
 
-const ANALYSIS_LEVELS = [
-  { id: "basic", title: "मूल जाँच", description: "केवल सामान्य डीएनए जानकारी" },
-  { id: "advanced", title: "उन्नत जाँच", description: "सामान्य + पारिवारिक मिलान" },
-  { id: "complete", title: "संपूर्ण जाँच", description: "सामान्य + स्वास्थ्य + आयु-विश्लेषण" },
-];
+const ORDER_STATUS_HI: Record<string, string> = {
+  created: "भुगतान बाकी",
+  payment_done: "बुकिंग पक्की",
+  kit_sent: "किट भेजी गई",
+  sample_received: "सैंपल मिला",
+  processing: "जाँच जारी",
+  report_ready: "रिपोर्ट तैयार",
+};
 
 const INSIGHTS_INFO = [
   { title: "सामान्य", items: ["पैतृक मूल", "पारिवारिक संबंध", "प्रवास के पैटर्न", "जातीय संरचना"] },
@@ -20,7 +26,14 @@ const INSIGHTS_INFO = [
 
 export default function DnaDiscoveryPage() {
   const t = useT();
-  const [selectedLevel, setSelectedLevel] = useState("basic");
+  const { data: plans, isLoading: plansLoading } = usePlans("dna");
+  const [selectedLevel, setSelectedLevel] = useState<number | null>(null);
+  const chosen = plans?.find((p) => p.id === selectedLevel) ?? plans?.[0];
+  const { data: myOrders } = useQuery({
+    queryKey: ["dnaOrders"],
+    queryFn: async () => (await apiClient.get("/dna/orders/my")).data.data as any[],
+  });
+  const latest = myOrders?.find((o) => o.payment_status === "paid");
   const [showOrderForm, setShowOrderForm] = useState(false);
 
   return (
@@ -34,10 +47,10 @@ export default function DnaDiscoveryPage() {
       <div className="vs-rise grid gap-5 md:grid-cols-2" style={{ animationDelay: ".06s" }}>
         <div className="vs-card flex items-center justify-center rounded-md p-6">
           <h2 className="text-xl font-bold text-ink">
-            स्थिति: <span className="text-[#6B4A2E]">जाँच नहीं हुई</span>
+            स्थिति: <span className="text-[#6B4A2E]">{latest ? ORDER_STATUS_HI[latest.order_status] ?? latest.order_status : "जाँच नहीं हुई"}</span>
           </h2>
         </div>
-        <button onClick={() => setShowOrderForm(true)} className="vs-btn !min-h-[72px] text-xl">
+        <button onClick={() => chosen && setShowOrderForm(true)} disabled={!chosen} className="vs-btn !min-h-[72px] text-xl">
           डीएनए जाँच मँगवाइए
         </button>
       </div>
@@ -45,8 +58,10 @@ export default function DnaDiscoveryPage() {
       <Panel delay={0.1}>
         <h2 className="mb-6 font-display text-2xl text-maroon">डीएनए विश्लेषण का स्तर चुनिए</h2>
         <div className="space-y-4">
-          {ANALYSIS_LEVELS.map((level) => {
-            const on = selectedLevel === level.id;
+          {plansLoading && <p className="text-[#6B4A2E]">लोड हो रहा है…</p>}
+          {plans && plans.length === 0 && <p className="text-[#6B4A2E]">अभी कोई जाँच उपलब्ध नहीं है।</p>}
+          {plans?.map((level) => {
+            const on = chosen?.id === level.id;
             return (
               <button
                 key={level.id}
@@ -63,6 +78,7 @@ export default function DnaDiscoveryPage() {
                   <h3 className="text-xl font-bold text-maroon">{level.title}</h3>
                   <p className="font-medium text-[#5A3D26]">{level.description}</p>
                 </div>
+                <span className="ml-auto font-display text-2xl text-maroon">₹{level.amount.toLocaleString("en-IN")}</span>
               </button>
             );
           })}
@@ -88,7 +104,7 @@ export default function DnaDiscoveryPage() {
         </div>
       </Panel>
 
-      {showOrderForm && <OrderDnaTestForm onClose={() => setShowOrderForm(false)} />}
+      {showOrderForm && chosen && <OrderDnaTestForm plan={chosen} onClose={() => setShowOrderForm(false)} />}
     </div>
   );
 }

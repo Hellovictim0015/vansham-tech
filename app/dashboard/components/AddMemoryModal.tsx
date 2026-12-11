@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/select";
 import { useUploadMemory } from "@/hooks/api/useGallery";
 import { toast } from "sonner";
+import { GalleryAudience } from "@/components/vansham/GalleryAudience";
+import type { GalleryVisibility } from "@/types/gallery";
 
 interface AddMemoryModalProps {
   onClose: () => void;
@@ -32,6 +34,8 @@ export default function AddMemoryModal({ onClose }: AddMemoryModalProps) {
   const [title, setTitle] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [purpose, setPurpose] = React.useState("Weddings");
+  const [visibility, setVisibility] = React.useState<GalleryVisibility>("family");
+  const [memberIds, setMemberIds] = React.useState<number[]>([]);
   const [photo, setPhoto] = React.useState<File | null>(null);
   const [preview, setPreview] = React.useState<string | null>(null);
   const fileInputRef = React.useRef<HTMLInputElement>(null);
@@ -39,8 +43,8 @@ export default function AddMemoryModal({ onClose }: AddMemoryModalProps) {
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 10 * 1024 * 1024) {
-        toast.error("File size must be less than 10MB");
+      if (file.size > 5 * 1024 * 1024) {
+        toast.error("File size must be less than 5MB");
         return;
       }
       setPhoto(file);
@@ -59,17 +63,23 @@ export default function AddMemoryModal({ onClose }: AddMemoryModalProps) {
       return;
     }
 
+    if (visibility === "selected" && memberIds.length === 0) {
+      toast.error("कम से कम एक सदस्य चुनिए");
+      return;
+    }
     try {
       await uploadMemory.mutateAsync({
         title,
         description,
         purpose,
         photo,
+        visibility,
+        member_ids: visibility === "selected" ? memberIds : [],
       });
       toast.success("Memory successfully added to the gallery!");
       onClose();
     } catch (error) {
-      toast.error("Failed to upload memory. Please try again.");
+      toast.error((error as any)?.response?.data?.message || "Failed to upload memory. Please try again.");
       console.error("Upload error:", error);
     }
   };
@@ -138,7 +148,7 @@ export default function AddMemoryModal({ onClose }: AddMemoryModalProps) {
                       Choose Memory
                     </p>
                     <p className="text-[10px] text-[#6B4A2E] mt-1 uppercase tracking-tighter">
-                      JPEG, PNG up to 10MB
+                      JPEG, PNG, WEBP up to 5MB
                     </p>
                   </div>
                 </motion.div>
@@ -204,6 +214,13 @@ export default function AddMemoryModal({ onClose }: AddMemoryModalProps) {
                   className="w-full rounded-xl border border-gold-dark/35 bg-parchment-deep/60 focus:ring-2 focus:ring-orange-500 min-h-[100px] p-3 text-sm leading-relaxed resize-none outline-none transition-all placeholder:text-[#8A6E4A]"
                 />
               </div>
+
+              <GalleryAudience
+                visibility={visibility}
+                setVisibility={setVisibility}
+                memberIds={memberIds}
+                setMemberIds={setMemberIds}
+              />
 
               <div className="pt-4">
                 <Button

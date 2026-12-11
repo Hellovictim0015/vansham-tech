@@ -26,6 +26,8 @@ import { FarmaanScroll } from "@/components/vansham/FarmaanScroll";
 import { TreeArt } from "@/components/vansham/TreeArt";
 import { LanguageSelect } from "@/components/vansham/LanguagePicker";
 import { useT } from "@/providers/I18nProvider";
+import { LandingPage } from "@/components/vansham/LandingPage";
+import { usePlans, formatDuration } from "@/lib/plans";
 
 /* ───────────────────────── shared bits ───────────────────────── */
 
@@ -403,8 +405,12 @@ const PaymentScreen = ({
   onPay,
 }: {
   onBack: () => void;
-  onPay: (amount: number) => void;
-}) => (
+  onPay: (planId: number) => void;
+}) => {
+  const { data: plans, isLoading } = usePlans("registration");
+  const [planId, setPlanId] = useState<number | null>(null);
+  const chosen = plans?.find((p) => p.id === planId) ?? plans?.[0];
+  return (
   <Screen id="payment" maxWidth={640}>
     <BackLink onClick={onBack} />
     <Title sub="एक बार सहेजिए, पीढ़ियाँ पढ़ें">वंशावली का सदस्यता-पत्र</Title>
@@ -424,10 +430,29 @@ const PaymentScreen = ({
       </ul>
       <div className="shrink-0 rounded-md border-2 border-gold-dark bg-parchment-light px-8 py-4 text-center shadow-[inset_0_0_20px_rgba(166,116,32,.25)]">
         <p className="text-base font-semibold text-[#8A5A1A]">शुल्क</p>
-        <p className="font-display text-5xl text-maroon">₹1</p>
-        <p className="text-lg font-semibold text-[#8A5A1A]">/वर्ष</p>
+        <p className="font-display text-5xl text-maroon">{chosen ? `₹${chosen.amount.toLocaleString("en-IN")}` : "—"}</p>
+        <p className="text-lg font-semibold text-[#8A5A1A]">{chosen?.duration_minutes ? `/${formatDuration(chosen.duration_minutes)}` : ""}</p>
       </div>
     </div>
+    {plans && plans.length > 1 && (
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        {plans.map((pl) => {
+          const on = chosen?.id === pl.id;
+          return (
+            <button
+              key={pl.id}
+              type="button"
+              onClick={() => setPlanId(pl.id)}
+              className={`rounded-md border-2 p-3 text-left transition ${on ? "border-maroon bg-parchment-light shadow-md" : "border-gold-dark/50 bg-parchment-light/50 hover:bg-parchment-light"}`}
+            >
+              <p className="font-bold text-maroon">{pl.title}</p>
+              {pl.description && <p className="text-sm text-[#5A3D26]">{pl.description}</p>}
+              <p className="mt-1 font-display text-xl text-maroon">₹{pl.amount.toLocaleString("en-IN")}{pl.duration_minutes ? ` · ${formatDuration(pl.duration_minutes)}` : ""}</p>
+            </button>
+          );
+        })}
+      </div>
+    )}
     <div className="mt-7 grid grid-cols-3 gap-3 text-center text-sm font-semibold text-[#3A2214]">
       {["UPI", "कार्ड", "नेट बैंकिंग"].map((m) => (
         <div key={m} className="rounded-md border border-gold-dark bg-parchment-light/70 py-3">
@@ -435,11 +460,12 @@ const PaymentScreen = ({
         </div>
       ))}
     </div>
-    <button className="vs-btn mt-8 w-full" onClick={() => onPay(1)}>
-      सुरक्षित भुगतान करें
+    <button className="vs-btn mt-8 w-full" disabled={!chosen} onClick={() => chosen && onPay(chosen.id)}>
+      {isLoading ? "प्लान लोड हो रहे हैं…" : chosen ? "सुरक्षित भुगतान करें" : "अभी कोई प्लान उपलब्ध नहीं"}
     </button>
   </Screen>
-);
+  );
+};
 
 const FamilyChoiceScreen = ({
   onPayment,
@@ -610,7 +636,7 @@ export default function RegistrationScreen() {
   const { mutateAsync: createOrder } = useCreateOrder();
   const { mutateAsync: verifyPayment } = useVerifyPayment();
 
-  const handleRazorpayPayment = async (amount: number) => {
+  const handleRazorpayPayment = async (planId: number) => {
     if (typeof window === "undefined" || !(window as any).Razorpay) {
       toast.error(
         "Razorpay SDK is still loading. Please try again in a moment.",
@@ -619,7 +645,7 @@ export default function RegistrationScreen() {
     }
 
     try {
-      const orderData = await createOrder({ amount });
+      const orderData = await createOrder({ planId });
 
       if (!orderData || !orderData.success || !orderData.order) {
         console.error("[Payment] Order creation failed:", orderData);
@@ -726,9 +752,11 @@ export default function RegistrationScreen() {
     >
       <SacredBg dark fixed cx="50%" cy="34%" size={1150} stars />
 
-      <div className="absolute left-1/2 top-4 z-40 -translate-x-1/2">
-        <Brand />
-      </div>
+      {!showIntro && (
+        <div className="absolute left-1/2 top-4 z-40 -translate-x-1/2">
+          <Brand />
+        </div>
+      )}
 
       <div className="relative z-10">
         <AnimatePresence mode="wait">
@@ -810,7 +838,7 @@ export default function RegistrationScreen() {
               }}
             />
           ) : showIntro ? (
-            <IntroScreen
+            <LandingPage
               key="intro"
               onStart={() => setShowIntro(false)}
               onLogin={() => {

@@ -9,6 +9,33 @@ export interface KulRatna {
   description: string;
   created_at: string;
   full_name: string;
+  // approval workflow
+  created_by?: number | null;
+  created_by_name?: string | null;
+  status: "approved" | "pending" | "rejected";
+  pending_action?: "update" | "delete" | null;
+  pending_member_id?: number | null;
+  pending_member_name?: string | null;
+  pending_title?: string | null;
+  pending_description?: string | null;
+  review_note?: string | null;
+  is_owner: boolean;
+  mine: boolean;
+  can_modify: boolean;
+}
+
+export interface UpdateKulRatnaRequest {
+  id: number;
+  member_id: number;
+  title: string;
+  description: string;
+}
+
+export interface KulRatnaActionResponse {
+  message: string;
+  status?: string;
+  deleted?: boolean;
+  pending_action?: string;
 }
 
 export interface AddKulRatnaRequest {
@@ -20,6 +47,7 @@ export interface AddKulRatnaRequest {
 export interface AddKulRatnaResponse {
   message: string;
   id: number;
+  status?: string;
 }
 
 export interface BiopicRequest {
@@ -48,6 +76,27 @@ export interface VerifyBiopicPaymentRequest {
 export const kulRatnaService = {
   getAll: async (): Promise<KulRatna[]> => {
     const response = await apiClient.get<KulRatna[]>("/kul-ratna/my");
+    return response.data;
+  },
+
+  update: async (data: UpdateKulRatnaRequest): Promise<KulRatnaActionResponse> => {
+    const response = await apiClient.patch<KulRatnaActionResponse>("/kul-ratna", data);
+    return response.data;
+  },
+
+  remove: async (id: number): Promise<KulRatnaActionResponse> => {
+    const response = await apiClient.delete<KulRatnaActionResponse>("/kul-ratna", {
+      params: { id },
+    });
+    return response.data;
+  },
+
+  review: async (data: {
+    id: number;
+    decision: "approve" | "reject";
+    note?: string;
+  }): Promise<KulRatnaActionResponse> => {
+    const response = await apiClient.post<KulRatnaActionResponse>("/kul-ratna/review", data);
     return response.data;
   },
 

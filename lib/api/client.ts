@@ -49,6 +49,11 @@ apiClient.interceptors.response.use(
         window.location.href = "/"; // Redirect to login only if not already there
       }
     }
+    // Blocked by the main admin: drop the session and go to the start page
+    if (error.response?.status === 403 && error.response?.data?.blocked) {
+      Cookies.remove("auth_token", { path: "/" });
+      if (typeof window !== "undefined" && window.location.pathname !== "/") window.location.href = "/";
+    }
     return Promise.reject(error);
   },
 );

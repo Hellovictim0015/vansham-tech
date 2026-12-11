@@ -1,10 +1,10 @@
 import { exec } from "@/lib/server/db";
-import { protect, json } from "@/lib/server/http";
+import { json } from "@/lib/server/http";
+import { protectAdmin } from "@/lib/server/admin";
 import { uploadFile, MAX_UPLOAD_BYTES } from "@/lib/server/storage";
 
 // Admin only (the original Express route had no auth at all).
-export const POST = protect(async (req, user) => {
-  if (user.role !== "admin") return json({ success: false, message: "Forbidden" }, 403);
+export const POST = protectAdmin(async (req) => {
 
   const form = await req.formData();
   const order_id = form.get("order_id");

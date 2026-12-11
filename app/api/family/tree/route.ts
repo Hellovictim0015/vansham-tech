@@ -1,14 +1,14 @@
 import { query } from "@/lib/server/db";
 import { protect, json } from "@/lib/server/http";
 import { ensureMarriageSchema } from "@/lib/server/schema";
+import { resolveTree } from "@/lib/server/tree-access";
 
 export const GET = protect(async (_req, user) => {
   await ensureMarriageSchema();
-  const trees = await query("SELECT id FROM family_trees WHERE user_id = ? LIMIT 1", [
-    user.userId,
-  ]);
-  if (trees.length === 0) return json({ message: "Family tree not found" }, 404);
-  const treeId = trees[0].id;
+  // owners see their own tree; members (joined by referral code) get read-only access to the owner's
+  const access = await resolveTree(user.userId as number);
+  if (!access) return json({ message: "Family tree not found" }, 404);
+  const treeId = access.treeId;
 
   const members = await query("SELECT * FROM family_members WHERE tree_id = ?", [treeId]);
   const spouses = await query(

@@ -7,8 +7,7 @@ import { toast } from "sonner";
 
 export const useCreateOrder = () => {
   return useMutation({
-    mutationFn: ({ amount, currency }: { amount: number; currency?: string }) =>
-      paymentService.createOrder(amount, currency),
+    mutationFn: ({ planId }: { planId: number }) => paymentService.createOrder(planId),
     onError: (error: any) => {
       const message =
         error.response?.data?.message ||
