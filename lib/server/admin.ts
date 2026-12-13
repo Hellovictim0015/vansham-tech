@@ -34,11 +34,3 @@ export function protectAdminWith<P>(handler: (req: NextRequest, admin: AdminRow,
   });
 }
 
-/** Mobile numbers (comma-separated, env ADMIN_MOBILE_NUMBERS) that may become the main admin when they log in at /admin. */
-export function isAdminMobile(mobile: string) {
-  return (process.env.ADMIN_MOBILE_NUMBERS || "")
-    .split(",")
-    .map((m) => m.trim())
-    .filter(Boolean)
-    .includes(mobile);
-}

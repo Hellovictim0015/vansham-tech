@@ -28,6 +28,7 @@ import { LanguageSelect } from "@/components/vansham/LanguagePicker";
 import { useT } from "@/providers/I18nProvider";
 import { LandingPage } from "@/components/vansham/LandingPage";
 import { usePlans, formatDuration } from "@/lib/plans";
+import { PlanPoints } from "@/components/vansham/PlanPoints";
 
 /* ───────────────────────── shared bits ───────────────────────── */
 
@@ -434,6 +435,9 @@ const PaymentScreen = ({
         <p className="text-lg font-semibold text-[#8A5A1A]">{chosen?.duration_minutes ? `/${formatDuration(chosen.duration_minutes)}` : ""}</p>
       </div>
     </div>
+    {plans && plans.length === 1 && plans[0].features && plans[0].features.length > 0 && (
+      <PlanPoints points={plans[0].features} className="mt-5" />
+    )}
     {plans && plans.length > 1 && (
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         {plans.map((pl) => {
@@ -447,7 +451,8 @@ const PaymentScreen = ({
             >
               <p className="font-bold text-maroon">{pl.title}</p>
               {pl.description && <p className="text-sm text-[#5A3D26]">{pl.description}</p>}
-              <p className="mt-1 font-display text-xl text-maroon">₹{pl.amount.toLocaleString("en-IN")}{pl.duration_minutes ? ` · ${formatDuration(pl.duration_minutes)}` : ""}</p>
+              <PlanPoints points={pl.features} className="mt-2" />
+              <p className="mt-2 font-display text-xl text-maroon">₹{pl.amount.toLocaleString("en-IN")}{pl.duration_minutes ? ` · ${formatDuration(pl.duration_minutes)}` : ""}</p>
             </button>
           );
         })}

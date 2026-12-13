@@ -176,6 +176,9 @@ export function ensureAdminSchema(): Promise<void> {
           await exec("INSERT INTO plans (kind, title, description, amount, duration_minutes, sort_order) VALUES (?,?,?,?,?,?)", [k, t, d, a, m, o]);
       }
 
+      // bullet points shown on a plan ("what you get"), stored as a JSON array of strings
+      if (!(await hasColumn("plans", "features"))) await exec("ALTER TABLE plans ADD COLUMN features TEXT NULL");
+
       await exec(`CREATE TABLE IF NOT EXISTS payment_orders (
         id INT AUTO_INCREMENT PRIMARY KEY,
         user_id INT NOT NULL,

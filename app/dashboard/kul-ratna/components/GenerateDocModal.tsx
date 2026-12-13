@@ -9,6 +9,7 @@ import { apiClient } from "@/lib/api/client";
 import { usePlans, formatDuration } from "@/lib/plans";
 import { payWithRazorpay } from "@/lib/razorpay-client";
 import { useMe } from "@/hooks/api/useAuth";
+import { PlanPoints } from "@/components/vansham/PlanPoints";
 
 const errText = (e: any, fb: string) => e?.response?.data?.message || e?.message || fb;
 
@@ -66,6 +67,7 @@ export default function GenerateDocModal({ onClose }: { onClose: () => void }) {
                   <div className="flex-1">
                     <p className="font-bold text-maroon">{p.title}</p>
                     <p className="text-sm text-[#5A3D26]">{formatDuration(p.duration_minutes)}{p.description ? ` · ${p.description}` : ""}</p>
+                    <PlanPoints points={p.features} className="mt-1.5" />
                   </div>
                   <p className="font-display text-2xl text-maroon">₹{p.amount.toLocaleString("en-IN")}</p>
                 </button>

@@ -1,6 +1,7 @@
 import { exec, query } from "@/lib/server/db";
 import { json, readJson } from "@/lib/server/http";
 import { protectAdminWith } from "@/lib/server/admin";
+import { cleanFeatures } from "@/lib/server/plans";
 
 type P = { id: string };
 
@@ -21,7 +22,7 @@ export const PATCH = protectAdminWith<P>(async (req, _a, { id }) => {
   if (cur.kind === "kul_doc" && duration === null) return json({ message: "Duration is required for Kul Ratna plans" }, 400);
 
   await exec(
-    "UPDATE plans SET title=?, description=?, amount=?, duration_minutes=?, active=?, sort_order=? WHERE id=?",
+    "UPDATE plans SET title=?, description=?, amount=?, duration_minutes=?, active=?, sort_order=?, features=? WHERE id=?",
     [
       title.slice(0, 150),
       b.description !== undefined ? String(b.description).trim().slice(0, 500) || null : cur.description,
@@ -29,6 +30,7 @@ export const PATCH = protectAdminWith<P>(async (req, _a, { id }) => {
       duration,
       b.active !== undefined ? (b.active ? 1 : 0) : cur.active,
       b.sort_order !== undefined ? Number(b.sort_order) || 0 : cur.sort_order,
+      b.features !== undefined ? JSON.stringify(cleanFeatures(b.features)) : cur.features,
       cur.id,
     ],
   );

@@ -12,6 +12,8 @@ export interface PlanItem {
   duration_minutes: number | null;
   active: number;
   sort_order: number;
+  /** "what you get" bullet points, set by the admin */
+  features?: string[];
 }
 
 /** 30 → "30 मिनट", 60 → "1 घंटा", 1440 → "1 दिन", 525600 → "1 वर्ष" */

@@ -8,6 +8,7 @@ import { PageHeader, Panel } from "@/components/vansham/PageHeader";
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@/lib/api/client";
 import { usePlans } from "@/lib/plans";
+import { PlanPoints } from "@/components/vansham/PlanPoints";
 
 const ORDER_STATUS_HI: Record<string, string> = {
   created: "भुगतान बाकी",
@@ -77,6 +78,7 @@ export default function DnaDiscoveryPage() {
                 <div>
                   <h3 className="text-xl font-bold text-maroon">{level.title}</h3>
                   <p className="font-medium text-[#5A3D26]">{level.description}</p>
+                  <PlanPoints points={level.features} className="mt-2" />
                 </div>
                 <span className="ml-auto font-display text-2xl text-maroon">₹{level.amount.toLocaleString("en-IN")}</span>
               </button>

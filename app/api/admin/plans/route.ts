@@ -1,7 +1,7 @@
 import { exec } from "@/lib/server/db";
 import { json, readJson } from "@/lib/server/http";
 import { protectAdmin } from "@/lib/server/admin";
-import { listPlans, PLAN_KINDS, type PlanKind } from "@/lib/server/plans";
+import { cleanFeatures, listPlans, PLAN_KINDS, type PlanKind } from "@/lib/server/plans";
 
 export const GET = protectAdmin(async (req) => {
   const kind = req.nextUrl.searchParams.get("kind") as PlanKind;
@@ -21,8 +21,8 @@ export const POST = protectAdmin(async (req) => {
   if (duration !== null && (!Number.isFinite(duration) || duration < 1)) return json({ message: "Invalid duration" }, 400);
   if (b.kind === "kul_doc" && duration === null) return json({ message: "Duration is required for Kul Ratna plans" }, 400);
   const r = await exec(
-    "INSERT INTO plans (kind, title, description, amount, duration_minutes, active, sort_order) VALUES (?,?,?,?,?,?,?)",
-    [b.kind, title.slice(0, 150), String(b.description ?? "").trim().slice(0, 500) || null, amount, duration, b.active === false ? 0 : 1, Number(b.sort_order) || 0],
+    "INSERT INTO plans (kind, title, description, amount, duration_minutes, active, sort_order, features) VALUES (?,?,?,?,?,?,?,?)",
+    [b.kind, title.slice(0, 150), String(b.description ?? "").trim().slice(0, 500) || null, amount, duration, b.active === false ? 0 : 1, Number(b.sort_order) || 0, JSON.stringify(cleanFeatures(b.features))],
   );
   return json({ message: "Plan created", id: r.insertId });
 });

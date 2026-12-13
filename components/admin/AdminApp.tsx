@@ -130,8 +130,8 @@ function AdminLogin({ onDone }: { onDone: () => void }) {
           <h1 className="font-display text-2xl text-maroon">मुख्य एडमिन लॉगिन</h1>
           <p className="text-sm text-[#6B4A2E]">सिर्फ़ वंशम के मालिक के लिए</p>
         </div>
-        <input className="vs-input" inputMode="tel" placeholder="मोबाइल नंबर" value={mobile} onChange={(e) => setMobile(e.target.value)} />
-        <input className="vs-input" type="password" placeholder="पासवर्ड" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <input className="vs-input" placeholder="एडमिन आईडी" autoComplete="username" value={mobile} onChange={(e) => setMobile(e.target.value)} />
+        <input className="vs-input" type="password" placeholder="पासवर्ड" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
         <button disabled={!mobile || !password || busy} className="vs-btn w-full">
           {busy && <Loader2 className="size-4 animate-spin" />} लॉगिन
         </button>

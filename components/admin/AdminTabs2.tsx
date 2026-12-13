@@ -65,6 +65,9 @@ export function PlansTab() {
               <div className="min-w-[200px] flex-1">
                 <p className="font-bold text-ink">{p.title} {!p.active && <span className="ml-2 rounded bg-gray-500 px-1.5 py-0.5 text-[10px] text-white">बंद</span>}</p>
                 {p.description && <p className="text-sm text-[#6B4A2E]">{p.description}</p>}
+                {p.features && p.features.length > 0 && (
+                  <ul className="mt-1 list-disc pl-5 text-sm text-[#3A2214]">{p.features.map((f, i) => <li key={i}>{f}</li>)}</ul>
+                )}
               </div>
               <div className="text-right">
                 <p className="font-display text-2xl text-maroon">{inr(p.amount)}</p>
@@ -105,6 +108,7 @@ function PlanForm({ kind, needDuration, plan, onClose, onSaved }: { kind: PlanKi
   const [dv, setDv] = useState(d0.v);
   const [du, setDu] = useState(d0.u);
   const [order, setOrder] = useState(String(plan?.sort_order ?? 0));
+  const [points, setPoints] = useState((plan?.features ?? []).join("\n"));
   const save = useMutation({
     mutationFn: async () => {
       const body = {
@@ -114,6 +118,7 @@ function PlanForm({ kind, needDuration, plan, onClose, onSaved }: { kind: PlanKi
         amount: Number(amount),
         duration_minutes: dv ? Math.round(Number(dv) * du) : null,
         sort_order: Number(order) || 0,
+        features: points.split("\n").map((x) => x.trim()).filter(Boolean),
       };
       return plan ? adminApi.patch(`/admin/plans/${plan.id}`, body) : adminApi.post("/admin/plans", body);
     },
@@ -145,6 +150,9 @@ function PlanForm({ kind, needDuration, plan, onClose, onSaved }: { kind: PlanKi
       </div>
       <label className="block text-sm font-bold text-maroon">विवरण (वैकल्पिक)
         <textarea className="vs-input mt-1 min-h-[64px] py-3" value={description} onChange={(e) => setDescription(e.target.value)} />
+      </label>
+      <label className="block text-sm font-bold text-maroon">इस प्लान में क्या-क्या मिलेगा (पॉइंट्स — हर लाइन में एक)
+        <textarea className="vs-input mt-1 min-h-[110px] py-3" value={points} onChange={(e) => setPoints(e.target.value)} placeholder={"असीमित परिवार-सदस्य\nचित्र व यादें\nसुरक्षित व निजी डेटा"} />
       </label>
       <div className="flex gap-3">
         <button disabled={!ok || save.isPending} onClick={() => save.mutate()} className="vs-btn">{save.isPending && <Loader2 className="size-4 animate-spin" />} सहेजिए</button>

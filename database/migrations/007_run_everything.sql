@@ -64,3 +64,6 @@ SELECT * FROM (
 
 -- मुख्य एडमिन बनाइए (अपना नंबर डालिए; पहले उस नंबर से रजिस्ट्रेशन होना चाहिए)
 -- UPDATE users SET role='admin' WHERE mobile_number='9XXXXXXXXX';
+
+-- plan ke points ("kya-kya milega")
+SET @s = (SELECT IF(COUNT(*)=0, 'ALTER TABLE `plans` ADD COLUMN `features` TEXT NULL', 'SELECT 1') FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='plans' AND COLUMN_NAME='features'); PREPARE st FROM @s; EXECUTE st; DEALLOCATE PREPARE st;
